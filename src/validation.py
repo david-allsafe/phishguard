@@ -23,7 +23,7 @@ def validate_url(url: str) -> str:
         parts = urlsplit(url)
         host = parts.hostname
     except ValueError:
-        raise ValueError("O URL está mal formado.") from None
+        raise ValueError("O URL está malformado.") from None
     if parts.scheme.lower() not in ALLOWED_SCHEMES:
         raise ValueError("O URL tem de começar por http:// ou https://.")
     if not host:

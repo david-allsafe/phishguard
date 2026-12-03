@@ -1,4 +1,4 @@
-# Imagem do protótipo PhishGuard, usada localmente e no Hugging Face Spaces.
+# Imagem do protótipo PhishGuard, para execução local com Docker.
 FROM python:3.13-slim
 
 RUN useradd -m -u 1000 app
