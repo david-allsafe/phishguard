@@ -69,7 +69,7 @@ def explain(url: str, features: dict) -> list:
     if s["url_length"] > 75:
         razoes.append(f"URL longo ({s['url_length']} caracteres).")
     if s["num_query_params"] >= 3:
-        razoes.append(f"Muitos parâmetros na query ({s['num_query_params']}).")
+        razoes.append(f"Muitos parâmetros na consulta ({s['num_query_params']}).")
     return razoes
 
 

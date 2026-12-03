@@ -16,6 +16,8 @@ import streamlit as st  # noqa: E402
 from src.predict import load_bundle, predict  # noqa: E402
 from src.validation import validate_url  # noqa: E402
 
+NOMES_MODELOS = {"arvore_decisao": "Árvore de Decisão", "regressao_logistica": "Regressão Logística"}
+
 EXEMPLOS = [
     "https://pt.wikipedia.org/wiki/Phishing",
     "https://www.paypal.com@evil-example.tk/signin",
@@ -56,7 +58,7 @@ if enviado:
 
 res = bundle["resultados"]
 with st.expander("Treino do modelo"):
-    st.write(f"Modelo em uso: **{bundle['model_name'].replace('_', ' ')}** "
+    st.write(f"Modelo em uso: **{NOMES_MODELOS.get(bundle['model_name'], bundle['model_name'])}** "
              f"(limiar {bundle.get('threshold', 0.5):.2f}), dataset PhiUSIIL "
              f"({res['dataset']['dominios_unicos_usados']} domínios únicos, divisão 70/15/15, semente {res['semente']}).")
     tabela = pd.DataFrame(res["teste"]).T[["accuracy", "precision", "recall", "f1", "roc_auc"]]

@@ -9,12 +9,13 @@ A análise é **estática**: o sistema nunca acede ao URL analisado.
 
 | Pasta / ficheiro | Responsável | Conteúdo |
 |---|---|---|
-| `data/` | P1 - Leo | Dataset (não versionado; ver origem e licença abaixo) |
-| `src/features.py` | P1 - Leo | `extract_features(url) -> dict` |
-| `src/train.py` | P2 - Luz | Treino e comparação LR vs DT |
-| `src/predict.py` | Luz / Ricardo | `predict(url) -> {label, prob, razoes}` |
-| `src/app.py`, `src/web.py`, `src/validation.py` | P3 - Ricardo | Interface (CLI e web) e validação de input |
-| `tests/` | P4 - David | Testes unitários (pytest) |
+| `data/` | P1 - Leandro Bonito | Dataset (não versionado; ver origem e licença abaixo) |
+| `src/features.py` | P1 - Leandro Bonito | `extract_features(url) -> dict` |
+| `src/train.py` | P2 - Gonçalo Luz | Treino e comparação RL vs AD |
+| `src/predict.py` | P2 - Gonçalo Luz / P3 - Ricardo Leite | `predict(url) -> {label, prob, razoes}` |
+| `src/app.py`, `src/web.py`, `src/validation.py` | P3 - Ricardo Leite | Interface (CLI e web) e validação das entradas |
+| `tests/` | P4 - David Miranda | Testes unitários (pytest) |
+| Avaliação externa e análise em lote (TAR11, TAR12) | P5 - Tiago Vidal | Em desenvolvimento |
 | `evidencias/` | Todos | Evidências com o ID (ex.: `EVD03_matriz_confusao.png`) |
 
 ## Instalação
@@ -44,8 +45,8 @@ em `models/phishguard.joblib.sha256`. Um modelo alterado é rejeitado.
 
 O protótipo está publicado no Streamlit Community Cloud: https://phishguard-istec.streamlit.app
 
-O deploy é feito a partir deste repositório (ficheiro principal `src/web.py`). Cada push para o
-ramo configurado atualiza a app.
+A app é publicada a partir do ramo `main` (ficheiro principal `src/web.py`, Python 3.14). Cada
+integração no `main` atualiza a app.
 
 ### Docker
 
@@ -72,7 +73,7 @@ Divisão 70/15/15 estratificada, semente 42 e pesos de classe equilibrados. A pr
   `https://www.` sem caminho. A primeira versão, treinada com o URL completo, obteve 99,6% de
   accuracy, mas classificava `https://pt.wikipedia.org/wiki/Phishing` como phishing: o modelo
   tinha aprendido a regra "URL com caminho = phishing". Por isso, o modelo passou a usar apenas
-  features do **domínio registado**. Os restantes sinais (HTTPS, `@`, subdomínios, palavras
+  características do **domínio registado**. Os restantes sinais (HTTPS, `@`, subdomínios, palavras
   suspeitas) são mostrados como razões e não entram na decisão. Os testes `test_sanidade_*`
   confirmam este comportamento com URLs que não pertencem ao dataset.
 - Usando apenas o domínio, o modelo não deteta cerca de 57% dos domínios de phishing do conjunto
@@ -82,10 +83,10 @@ Divisão 70/15/15 estratificada, semente 42 e pesos de classe equilibrados. A pr
 
 ## Fluxo de trabalho
 
-1. Pegar numa issue (TAR01–TAR09) e criar um ramo com o ID: `git checkout -b TAR02-features`
-2. Commits com o ID: `TAR02: adicionar contagem de subdomínios`
-3. Abrir pull request; revisão por outro elemento (P1↔P2, P3↔P4)
-4. Merge para `main` só após aprovação
+1. Escolher uma issue (TAR01–TAR13) e criar um ramo com o respetivo ID: `git checkout -b TAR02-features`
+2. Identificar cada commit com o ID da tarefa: `TAR02: adicionar contagem de subdomínios`
+3. Abrir um pull request para revisão por outro elemento da equipa.
+4. Integrar no `main` só depois da aprovação.
 
 **Nunca** fazer commit de palavras-passe, tokens ou dados pessoais.
 
@@ -95,7 +96,7 @@ Divisão 70/15/15 estratificada, semente 42 e pesos de classe equilibrados. A pr
   doi:10.1016/j.cose.2023.103545. UCI ML Repository (id 967) e Mendeley Data (doi:10.17632/shwpxscxy2).
   Cópia descarregada de `github.com/xxxinmeng02/phiusiil-phishing` (`CSCloud_data/data/original/phiusiil.zip`).
 - Licença: CC BY 4.0
-- Data de download: 2026-11-25
+- Transferência original (TAR01): 04/11/2026, a partir do site da UCI. Cópia usada no treino: 25/11/2026
 - Ficheiro: `data/PhiUSIIL_Phishing_URL_Dataset.csv`, SHA-256
   `a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6`
   (235 795 linhas: 134 850 legítimas e 100 945 de phishing, de acordo com os valores oficiais)
