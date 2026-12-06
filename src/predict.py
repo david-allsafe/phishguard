@@ -65,7 +65,7 @@ def explain(url: str, features: dict) -> list:
     if features["domain_num_digits"] >= 3:
         razoes.append("O domínio tem vários dígitos.")
     if s["tld_abused"]:
-        razoes.append("Usa um TLD frequentemente abusado em phishing.")
+        razoes.append("Usa um TLD (a terminação do domínio, ex.: .tk) frequentemente abusado em phishing.")
     if s["suspicious_words"]:
         razoes.append("Palavras típicas de phishing: " + ", ".join(s["suspicious_words"]) + ".")
     if s["url_length"] > 75:
@@ -91,7 +91,7 @@ def explain_legitimo(url: str, features: dict) -> list:
         if features["domain_num_hyphens"] == 0 and features["domain_num_digits"] == 0:
             sinais.append("O domínio não tem hífens nem dígitos.")
         if not s["tld_abused"]:
-            sinais.append("O TLD não está na lista de TLDs abusados.")
+            sinais.append("O TLD (a terminação do domínio, ex.: .pt) não está na lista de TLDs abusados.")
     if not s["suspicious_words"]:
         sinais.append("Não contém palavras típicas de phishing.")
     return sinais

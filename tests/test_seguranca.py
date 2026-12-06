@@ -120,7 +120,7 @@ def test_tst05_legitimo_tem_pelo_menos_3_razoes():  # TST05
 def test_explicacoes_nao_se_contradizem():
     r = predict("https://www.paypal.com@evil-example.tk/signin")
     assert "Não contém '@' nem endereço IP." not in r["razoes_legitimo"]
-    assert "O TLD não está na lista de TLDs abusados." not in r["razoes_legitimo"]
+    assert not any(s.startswith("O TLD") for s in r["razoes_legitimo"])
 
 
 # --- REQ05: tempo de resposta -------------------------------------------------------
