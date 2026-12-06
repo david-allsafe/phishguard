@@ -51,9 +51,14 @@ if enviado:
         else:
             st.success(f"Provavelmente legítimo: probabilidade de phishing {r['prob']:.0%}")
         st.text(limpo)  # st.text mostra o texto sem interpretar Markdown nem HTML
-        if r["razoes"]:
-            st.subheader("Sinais encontrados")
-            for razao in r["razoes"]:
+        risco, favor = st.columns(2)
+        with risco:
+            st.subheader("Sinais de risco")
+            for razao in r["razoes"] or ["Nenhum."]:
+                st.write("- " + razao)
+        with favor:
+            st.subheader("Sinais a favor de legítimo")
+            for razao in r["razoes_legitimo"] or ["Nenhum."]:
                 st.write("- " + razao)
 
 res = bundle["resultados"]

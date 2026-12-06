@@ -17,6 +17,7 @@ def test_predict_respeita_contrato():
     assert r["label"] in {"phishing", "legitimo"}
     assert 0.0 <= r["prob"] <= 1.0
     assert isinstance(r["razoes"], list)
+    assert isinstance(r["razoes_legitimo"], list)  # TAR15
 
 
 @pytest.mark.parametrize(

@@ -109,6 +109,20 @@ def test_sanidade_phishing_construido(url):  # TST02
     assert predict(url)["label"] == "phishing"
 
 
+# --- REQ03: explicações (TAR15) -------------------------------------------------------
+
+def test_tst05_legitimo_tem_pelo_menos_3_razoes():  # TST05
+    r = predict("https://www.istec.pt/")
+    assert r["label"] == "legitimo"
+    assert len(r["razoes_legitimo"]) >= 3
+
+
+def test_explicacoes_nao_se_contradizem():
+    r = predict("https://www.paypal.com@evil-example.tk/signin")
+    assert "Não contém '@' nem endereço IP." not in r["razoes_legitimo"]
+    assert "O TLD não está na lista de TLDs abusados." not in r["razoes_legitimo"]
+
+
 # --- REQ05: tempo de resposta -------------------------------------------------------
 
 def test_req05_tempo_de_resposta():  # TST06
