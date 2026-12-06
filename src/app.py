@@ -8,6 +8,15 @@ from src.predict import predict
 from src.validation import validate_url
 
 
+def mostrar_grupo(titulo: str, sinais: list) -> None:
+    print(f"{titulo}:")
+    if sinais:
+        for sinal in sinais:
+            print(f"  - {sinal}")
+    else:
+        print("  (nenhum)")
+
+
 def analisar(url_bruto: str) -> int:
     try:
         url = validate_url(url_bruto)
@@ -27,12 +36,8 @@ def analisar(url_bruto: str) -> int:
     print(f"Resultado:     {r['label'].upper()}")
     print(f"Probabilidade: {r['prob']:.0%}")
     print(f"Tempo:         {duracao:.3f} s")
-    print("Razões:")
-    if r["razoes"]:
-        for razao in r["razoes"]:
-            print(f"  - {razao}")
-    else:
-        print("  (sem razões disponíveis)")
+    mostrar_grupo("Sinais de risco", r["razoes"])
+    mostrar_grupo("Sinais a favor de legítimo", r["razoes_legitimo"])
     return 0
 
 

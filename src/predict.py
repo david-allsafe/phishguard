@@ -1,7 +1,9 @@
 """TAR06 (P2/P3) - Ligação entre o modelo e a aplicação.
 
-Contrato: predict(url: str) -> {"label": "phishing" | "legitimo", "prob": float, "razoes": list[str]}
+Contrato: predict(url: str) -> {"label": "phishing" | "legitimo", "prob": float,
+                                "razoes": list[str], "razoes_legitimo": list[str]}
 "prob" é a probabilidade estimada de o URL ser phishing (0 a 1).
+"razoes" são os sinais de risco; "razoes_legitimo" são os sinais a favor de legítimo (TAR15).
 
 Segurança: o modelo é guardado em joblib (formato pickle), que pode executar código
 ao ser carregado. Por isso, antes de o carregar, comparamos o SHA-256 do ficheiro
@@ -63,7 +65,7 @@ def explain(url: str, features: dict) -> list:
     if features["domain_num_digits"] >= 3:
         razoes.append("O domínio tem vários dígitos.")
     if s["tld_abused"]:
-        razoes.append("Usa um TLD frequentemente abusado em phishing.")
+        razoes.append("Usa um TLD (a terminação do domínio, ex.: .tk) frequentemente abusado em phishing.")
     if s["suspicious_words"]:
         razoes.append("Palavras típicas de phishing: " + ", ".join(s["suspicious_words"]) + ".")
     if s["url_length"] > 75:
@@ -71,6 +73,28 @@ def explain(url: str, features: dict) -> list:
     if s["num_query_params"] >= 3:
         razoes.append(f"Muitos parâmetros na consulta ({s['num_query_params']}).")
     return razoes
+
+
+def explain_legitimo(url: str, features: dict) -> list:
+    """TAR15 - Sinais a favor de legítimo (REQ03). Não depende do modelo.
+
+    Cada regra é o contrário de uma regra de explain(), por isso o mesmo URL nunca
+    tem um sinal de risco e um sinal a favor sobre a mesma coisa.
+    """
+    s = url_signals(url)
+    sinais = []
+    if s["has_https"]:
+        sinais.append("Usa HTTPS.")
+    if not s["has_ip"] and not s["has_at"]:
+        sinais.append("Não contém '@' nem endereço IP.")
+        # As regras seguintes só fazem sentido quando há um domínio (não um IP).
+        if features["domain_num_hyphens"] == 0 and features["domain_num_digits"] == 0:
+            sinais.append("O domínio não tem hífens nem dígitos.")
+        if not s["tld_abused"]:
+            sinais.append("O TLD (a terminação do domínio, ex.: .pt) não está na lista de TLDs abusados.")
+    if not s["suspicious_words"]:
+        sinais.append("Não contém palavras típicas de phishing.")
+    return sinais
 
 
 def predict(url: str) -> dict:
@@ -82,4 +106,5 @@ def predict(url: str) -> dict:
         "label": "phishing" if prob >= bundle.get("threshold", THRESHOLD) else "legitimo",
         "prob": prob,
         "razoes": explain(url, features),
+        "razoes_legitimo": explain_legitimo(url, features),
     }
