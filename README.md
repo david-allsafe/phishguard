@@ -23,10 +23,13 @@ A análise é **estática**: o sistema nunca acede ao URL analisado.
 ```bash
 git clone https://github.com/david-allsafe/phishguard.git
 cd phishguard
-python -m venv .venv
+python -m venv .venv           # Linux: python3 -m venv .venv
 # Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Em Ubuntu/Debian, o comando é `python3` e o `venv` precisa de um pacote do sistema:
+`sudo apt install python3-venv` (testado em Ubuntu 26.04.1 com Python 3.14).
 
 ## Utilização
 
