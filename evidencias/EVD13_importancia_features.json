@@ -1,0 +1,68 @@
+[
+  {
+    "feature": "tld_abused",
+    "gini": 0.4938,
+    "permutacao_auc": 0.0483,
+    "permutacao_dp": 0.0018
+  },
+  {
+    "feature": "domain_num_digits",
+    "gini": 0.1927,
+    "permutacao_auc": 0.0299,
+    "permutacao_dp": 0.0007
+  },
+  {
+    "feature": "tld_length",
+    "gini": 0.0772,
+    "permutacao_auc": 0.0236,
+    "permutacao_dp": 0.0017
+  },
+  {
+    "feature": "domain_length",
+    "gini": 0.0567,
+    "permutacao_auc": 0.0181,
+    "permutacao_dp": 0.0019
+  },
+  {
+    "feature": "domain_num_hyphens",
+    "gini": 0.0545,
+    "permutacao_auc": 0.0186,
+    "permutacao_dp": 0.0014
+  },
+  {
+    "feature": "tld_num_labels",
+    "gini": 0.0427,
+    "permutacao_auc": 0.0474,
+    "permutacao_dp": 0.0019
+  },
+  {
+    "feature": "domain_vowel_ratio",
+    "gini": 0.0395,
+    "permutacao_auc": 0.0172,
+    "permutacao_dp": 0.0011
+  },
+  {
+    "feature": "domain_has_suspicious_word",
+    "gini": 0.0241,
+    "permutacao_auc": 0.0028,
+    "permutacao_dp": 0.0005
+  },
+  {
+    "feature": "domain_entropy",
+    "gini": 0.0163,
+    "permutacao_auc": 0.0017,
+    "permutacao_dp": 0.0006
+  },
+  {
+    "feature": "domain_digit_ratio",
+    "gini": 0.0024,
+    "permutacao_auc": 0.0001,
+    "permutacao_dp": 0.0
+  },
+  {
+    "feature": "has_ip",
+    "gini": 0.0,
+    "permutacao_auc": 0.0,
+    "permutacao_dp": 0.0
+  }
+]
