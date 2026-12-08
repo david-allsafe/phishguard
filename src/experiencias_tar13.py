@@ -190,7 +190,7 @@ def main() -> None:
         "teste_final": tabela,
     }
     EVID.mkdir(exist_ok=True)
-    (EVID / "EVD12_experiencias_recall.json").write_text(json.dumps(resultados, indent=2, ensure_ascii=False))
+    (EVID / "EVD12_experiencias_recall.json").write_text(json.dumps(resultados, indent=2, ensure_ascii=False), encoding="utf-8")
 
     md = ["# EVD12 - Experiências de profundidade e limiar (TAR13, REQ02)", "",
           f"Gerado por `src/experiencias_tar13.py` em {resultados['data']} (scikit-learn {sklearn.__version__}, "
@@ -207,7 +207,7 @@ def main() -> None:
     for g in grelha:
         md.append(f"| {g['max_depth']} | {g['min_samples_leaf']} | {g['folhas']} | {g['auc_val']:.3f} | "
                   f"{g['f1_max_val']:.3f} | {g['f2_max_val']:.3f} | {g['precisao_val_com_recall90']:.3f} |")
-    (EVID / "EVD12_experiencias_recall.md").write_text("\n".join(md) + "\n")
+    (EVID / "EVD12_experiencias_recall.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
     # Gráfico: precisão vs recall na VALIDAÇÃO para a v0.1 e para o HGB.
     fig, ax = plt.subplots(figsize=(7, 4.5))
@@ -239,7 +239,7 @@ def main() -> None:
                         "permutacao_auc": perm.importances_mean, "permutacao_dp": perm.importances_std}
                        ).sort_values("gini", ascending=False)
     (EVID / "EVD13_importancia_features.json").write_text(
-        json.dumps(imp.round(4).to_dict(orient="records"), indent=2, ensure_ascii=False))
+        json.dumps(imp.round(4).to_dict(orient="records"), indent=2, ensure_ascii=False), encoding="utf-8")
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), sharey=True)
     ordem = imp.sort_values("gini")
     axes[0].barh(ordem["feature"], ordem["gini"], color="#3b6ea5")
@@ -281,7 +281,7 @@ def main() -> None:
                 "prob_media": round(df["prob"].mean(), 3)}
 
     perfis = {"falsos_negativos": perfil(fn), "verdadeiros_positivos": perfil(tp), "verdadeiros_negativos": perfil(tn)}
-    (EVID / "EVD14_perfil_erros.json").write_text(json.dumps(perfis, indent=2, ensure_ascii=False))
+    (EVID / "EVD14_perfil_erros.json").write_text(json.dumps(perfis, indent=2, ensure_ascii=False), encoding="utf-8")
     md = ["# EVD14 - Amostra de falsos negativos do modelo v0.1 (teste)", "",
           f"{len(fn)} domínios de phishing do teste foram classificados como legítimos (limiar {thr_v01:.4f}). "
           f"Amostra aleatória de 20 (semente {SEED}). Domínios em texto, sem ligação: não abrir.", "",
@@ -299,7 +299,7 @@ def main() -> None:
         md.append(f"| {nome.replace('_', ' ')} | {p['n']} | {p['comprimento_medio']} | {p['com_hifen_%']}% | "
                   f"{p['com_digitos_%']}% | {p['tld_com_%']}% | {p['tld_abusado_%']}% | "
                   f"{p['palavra_suspeita_%']}% | {p['prob_media']} |")
-    (EVID / "EVD14_falsos_negativos.md").write_text("\n".join(md) + "\n")
+    (EVID / "EVD14_falsos_negativos.md").write_text("\n".join(md) + "\n", encoding="utf-8")
 
     assert _sha256(MODEL_PATH) == hash_modelo_antes == HASH_PATH.read_text().split()[0], \
         "O modelo em uso foi alterado!"
