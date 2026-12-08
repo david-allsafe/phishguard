@@ -12,7 +12,7 @@ A análise é **estática**: o sistema nunca acede ao URL analisado.
 | `data/` | P1 - Leandro Bonito | Dataset (não versionado; ver origem e licença abaixo) |
 | `src/features.py` | P1 - Leandro Bonito | `extract_features(url) -> dict` |
 | `src/train.py` | P2 - Gonçalo Luz | Treino e comparação RL vs AD |
-| `src/predict.py` | P2 - Gonçalo Luz / P3 - Ricardo Leite | `predict(url) -> {label, prob, razoes}` |
+| `src/predict.py` | P2 - Gonçalo Luz / P3 - Ricardo Leite | `predict(url) -> {label, prob, razoes, razoes_legitimo}` |
 | `src/app.py`, `src/web.py`, `src/validation.py` | P3 - Ricardo Leite | Interface (CLI e web) e validação das entradas |
 | `tests/` | P4 - David Miranda | Testes unitários (pytest) |
 | Avaliação externa e análise em lote (TAR11, TAR12) | P5 - Tiago Vidal | Em desenvolvimento |
