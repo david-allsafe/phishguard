@@ -1,0 +1,125 @@
+"""Lista de domínios de confiança (acordado com o coordenador, 2026-12-09).
+
+Porquê: o modelo só vê 11 características do domínio registado e não sabe que
+wikipedia.org ou cgd.pt são sites reais. Dava 35-44 % de probabilidade de phishing
+a sites legítimos muito conhecidos (ver TAR11/EVD05). Para estes domínios, a
+probabilidade real de um URL ser phishing é muito inferior a 3 %, por isso a
+app devolve PROB_CONFIANCA em vez da previsão do modelo.
+
+Critérios para entrar na lista (todos obrigatórios):
+1. É o domínio oficial de uma organização conhecida (Estado português, bancos,
+   correios e serviços muito usados), verificado pela equipa.
+2. Os subdomínios são controlados pela própria organização. Plataformas onde
+   qualquer pessoa cria páginas (blogspot.com, pages.dev, vercel.app, github.io,
+   sharepoint.com, dropbox.com...) NUNCA entram.
+3. Quando a organização também aloja conteúdo de utilizadores num subdomínio
+   (ex.: sites.google.com, forms.office.com), esse subdomínio fica excluído.
+
+Regras de segurança da verificação:
+- Compara o domínio registado EXATO (ex.: "paypal.com"). Não chega conter o nome:
+  paypal.com.conta-segura.ru, paypa1.com e paypal.com@evil.tk não passam.
+- IPs e domínios com caracteres não ASCII (IDN, ex.: "а" cirílico) nunca passam.
+- Se o caminho ou a consulta contiverem outro URL (ex.: google.com/url?q=https://...),
+  pode ser um redirecionamento aberto e a lista não se aplica.
+"""
+
+from urllib.parse import unquote, urlsplit
+
+from src.features import _host, _is_ip, split_domain
+
+PROB_CONFIANCA = 0.01  # muito abaixo de 3 %
+
+# domínio registado -> subdomínios excluídos (alojam conteúdo criado por utilizadores)
+DOMINIOS_CONFIANCA: dict[str, frozenset] = {
+    # Estado português
+    "portaldasfinancas.gov.pt": frozenset(),
+    "autenticacao.gov.pt": frozenset(),
+    "eportugal.gov.pt": frozenset(),
+    "sns24.gov.pt": frozenset(),
+    "sns.gov.pt": frozenset(),
+    "dges.gov.pt": frozenset(),
+    "seg-social.pt": frozenset(),
+    "diariodarepublica.pt": frozenset(),
+    "bportugal.pt": frozenset(),
+    "cmvm.pt": frozenset(),
+    "ipma.pt": frozenset(),
+    # Bancos e pagamentos em Portugal
+    "cgd.pt": frozenset(),
+    "millenniumbcp.pt": frozenset(),
+    "novobanco.pt": frozenset(),
+    "santander.pt": frozenset(),
+    "bancobpi.pt": frozenset(),
+    "creditoagricola.pt": frozenset(),
+    "bancomontepio.pt": frozenset(),
+    "activobank.pt": frozenset(),
+    "bancoctt.pt": frozenset(),
+    "mbway.pt": frozenset(),
+    # Correios, transportes e telecomunicações
+    "ctt.pt": frozenset(),
+    "cp.pt": frozenset(),
+    "meo.pt": frozenset(),
+    "nos.pt": frozenset(),
+    "vodafone.pt": frozenset(),
+    # Ensino e comunicação social
+    "istec.pt": frozenset(),
+    "publico.pt": frozenset(),
+    "rtp.pt": frozenset(),
+    # Serviços internacionais muito usados
+    "wikipedia.org": frozenset(),
+    "wikimedia.org": frozenset(),
+    "google.com": frozenset({"sites", "docs", "drive", "script", "forms", "storage", "groups"}),
+    "google.pt": frozenset({"sites", "docs", "drive", "script", "forms", "storage", "groups"}),
+    "youtube.com": frozenset(),
+    "gmail.com": frozenset(),
+    "microsoft.com": frozenset({"forms"}),
+    "microsoftonline.com": frozenset(),
+    "office.com": frozenset({"forms", "sway"}),
+    "live.com": frozenset({"onedrive"}),
+    "apple.com": frozenset(),
+    "amazon.com": frozenset(),
+    "amazon.es": frozenset(),
+    "paypal.com": frozenset(),
+    "netflix.com": frozenset(),
+    "linkedin.com": frozenset(),
+    "facebook.com": frozenset(),
+    "instagram.com": frozenset(),
+    "whatsapp.com": frozenset(),
+    "github.com": frozenset(),
+    "stackoverflow.com": frozenset(),
+    "python.org": frozenset(),
+    "pypi.org": frozenset(),
+    "mozilla.org": frozenset(),
+    "bbc.co.uk": frozenset(),
+    "bbc.com": frozenset(),
+    "booking.com": frozenset(),
+    "spotify.com": frozenset(),
+}
+
+
+def dominio_registado(url: str) -> str:
+    _, dominio, sufixo = split_domain(url)
+    return f"{dominio}.{sufixo}" if dominio and sufixo else ""
+
+
+def _tem_outro_url(url: str) -> bool:
+    """Deteta um possível redirecionamento: outro URL dentro do caminho, consulta ou fragmento."""
+    try:
+        partes = urlsplit(url.strip())
+    except ValueError:
+        return True
+    resto = unquote(unquote(f"{partes.path}?{partes.query}#{partes.fragment}")).lower()
+    return "http:" in resto or "https:" in resto or "//" in resto
+
+
+def dominio_confianca(url: str) -> bool:
+    """True só se o URL pertence a um domínio da lista e cumpre todas as regras de segurança."""
+    host = _host(url)
+    if not host or _is_ip(host) or not host.isascii() or "xn--" in host:
+        return False
+    registado = dominio_registado(url)
+    if registado not in DOMINIOS_CONFIANCA:
+        return False
+    subdominio, _, _ = split_domain(url)
+    if set(subdominio.split(".")) & DOMINIOS_CONFIANCA[registado]:
+        return False
+    return not _tem_outro_url(url)

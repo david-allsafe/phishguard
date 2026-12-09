@@ -1,8 +1,10 @@
 """TAR06 (P2/P3) - Ligação entre o modelo e a aplicação.
 
 Contrato: predict(url: str) -> {"label": "phishing" | "legitimo", "prob": float,
-                                "razoes": list[str], "razoes_legitimo": list[str]}
+                                "razoes": list[str], "razoes_legitimo": list[str],
+                                "origem": "modelo" | "lista_confianca"}
 "prob" é a probabilidade estimada de o URL ser phishing (0 a 1).
+"origem" diz quem decidiu: o modelo ou a lista de domínios de confiança (dominios_confianca.py).
 "razoes" são os sinais de risco; "razoes_legitimo" são os sinais a favor de legítimo (TAR15).
 Quando o resultado é phishing, "razoes_legitimo" vem vazia, para não confundir o utilizador.
 
@@ -18,6 +20,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
+from src.dominios_confianca import PROB_CONFIANCA, dominio_confianca
 from src.features import FEATURE_NAMES, extract_features, url_signals
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
@@ -99,16 +102,27 @@ def explain_legitimo(url: str, features: dict) -> list:
     return sinais
 
 
+RAZAO_CONFIANCA = "Domínio oficial conhecido (lista de domínios de confiança)."
+
+
 def predict(url: str) -> dict:
-    bundle = load_bundle()
+    bundle = load_bundle()  # verifica sempre a integridade do modelo (SHA-256)
     features = extract_features(url)
-    X = pd.DataFrame([features], columns=FEATURE_NAMES)
-    prob = float(bundle["model"].predict_proba(X)[0][1])
+    if dominio_confianca(url):
+        # Domínio da lista de confiança: o modelo não o conhece, por isso não decide (ver dominios_confianca.py).
+        prob, origem = PROB_CONFIANCA, "lista_confianca"
+    else:
+        X = pd.DataFrame([features], columns=FEATURE_NAMES)
+        prob, origem = float(bundle["model"].predict_proba(X)[0][1]), "modelo"
     label = "phishing" if prob >= bundle.get("threshold", THRESHOLD) else "legitimo"
+    razoes_legitimo = explain_legitimo(url, features) if label == "legitimo" else []
+    if origem == "lista_confianca":
+        razoes_legitimo.insert(0, RAZAO_CONFIANCA)
     return {
         "label": label,
         "prob": prob,
         "razoes": explain(url, features),
         # Num resultado de phishing não mostramos sinais a favor (revisão do PR #28).
-        "razoes_legitimo": explain_legitimo(url, features) if label == "legitimo" else [],
+        "razoes_legitimo": razoes_legitimo,
+        "origem": origem,
     }
