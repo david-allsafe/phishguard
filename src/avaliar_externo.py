@@ -2,6 +2,8 @@
 
 Mede se o modelo funciona fora do PhiUSIIL: corre predict() sobre um conjunto
 externo (data/externo/) e calcula precisão, recall, F1 e a matriz de confusão.
+Se o CSV do PhiUSIIL estiver em data/, separa os domínios que já existem no
+dataset dos domínios novos e mostra as métricas de cada grupo.
 No fim lista os falsos negativos com o padrão que explica cada falha.
 
 Uso:
@@ -31,6 +33,7 @@ from src.validation import validate_url
 ROOT = Path(__file__).resolve().parent.parent
 PASTA_PADRAO = ROOT / "data" / "externo"
 SAIDA_PADRAO = ROOT / "evidencias"
+PHIUSIIL_PADRAO = ROOT / "data" / "PhiUSIIL_Phishing_URL_Dataset.csv"
 
 # Plataformas onde qualquer pessoa cria um subdomínio. O modelo só vê o domínio
 # registado (ex.: "blogspot"), por isso todas estas páginas parecem iguais ao site oficial.
@@ -146,8 +149,49 @@ def metricas_phiusiil(caminho: Path) -> dict | None:
     }
 
 
+def dominio_registado(url: str) -> str:
+    """Domínio registado, igual ao que o train.py usa para agrupar o PhiUSIIL (ex.: "blogspot.com")."""
+    return ".".join(p for p in split_domain(url)[1:] if p)
+
+
+def dominios_phiusiil(caminho: Path) -> dict[str, set[str]]:
+    """Domínios registados do PhiUSIIL e as classes com que aparecem ("phishing"/"legitimo").
+    No CSV, label 1 = legítimo e 0 = phishing (ver README)."""
+    import pandas as pd
+
+    df = pd.read_csv(caminho, usecols=["URL", "label"], encoding="utf-8-sig").dropna()
+    dominios: dict[str, set[str]] = {}
+    for url, label in zip(df["URL"], df["label"]):
+        dominios.setdefault(dominio_registado(url), set()).add("legitimo" if int(label) == 1 else "phishing")
+    return dominios
+
+
+def sobreposicao(rel: dict, dominios: dict[str, set[str]]) -> dict:
+    """Separa os URLs cujo domínio registado já existe no PhiUSIIL dos que são novos
+    e calcula as métricas em cada grupo (pedido da revisão do PR #31)."""
+    dentro = [r for r in rel["resultados"] if r["dominio"] in dominios]
+    fora = [r for r in rel["resultados"] if r["dominio"] not in dominios]
+    lista: dict[tuple, dict] = {}
+    for r in dentro:
+        chave = (r["dominio"], r["classe"])
+        item = lista.setdefault(chave, {
+            "dominio": r["dominio"],
+            "classe_externa": "phishing" if r["classe"] == 1 else "legitimo",
+            "classes_phiusiil": sorted(dominios[r["dominio"]]),
+            "n": 0, "detetados": 0,
+        })
+        item["n"] += 1
+        item["detetados"] += r["pred"]
+    return {
+        "dominios_phiusiil": len(dominios),
+        "no_phiusiil": calcular_metricas([r["classe"] for r in dentro], [r["pred"] for r in dentro]),
+        "fora_do_phiusiil": calcular_metricas([r["classe"] for r in fora], [r["pred"] for r in fora]),
+        "dominios_repetidos": sorted(lista.values(), key=lambda x: (-x["n"], x["dominio"])),
+    }
+
+
 def sha256_ficheiro(caminho: Path) -> str:
-    """Impressão digital do ficheiro de entrada: prova qual foi o conjunto usado (não é versionado)."""
+    """Impressão digital do ficheiro de entrada: prova qual foi o conjunto usado."""
     return hashlib.sha256(caminho.read_bytes()).hexdigest()
 
 
@@ -167,9 +211,14 @@ def avaliar(amostras: list[dict]) -> dict:
         except ValueError as e:
             erros.append({**a, "erro": str(e)})
             continue
-        r = predict(url)
+        try:
+            r = predict(url)
+        except Exception as e:  # um URL com problema não pode parar a avaliação toda
+            erros.append({**a, "erro": f"predict(): {type(e).__name__}: {e}"})
+            continue
         pred = 1 if r["label"] == "phishing" else 0
-        resultados.append({**a, "pred": pred, "prob": round(r["prob"], 4), "razoes": r["razoes"]})
+        resultados.append({**a, "dominio": dominio_registado(url), "pred": pred,
+                           "prob": round(r["prob"], 4), "razoes": r["razoes"]})
 
     y_true = [r["classe"] for r in resultados]
     y_pred = [r["pred"] for r in resultados]
@@ -203,6 +252,7 @@ def avaliar(amostras: list[dict]) -> dict:
         "falsos_positivos": falsos_positivos,
         "padroes_fn": dict(sorted(padroes.items(), key=lambda kv: -kv[1])),
         "invalidos": erros,
+        "resultados": resultados,
     }
 
 
@@ -213,7 +263,7 @@ def escrever_evidencias(rel: dict, saida: Path, info: dict) -> list[Path]:
     m = rel["metricas"]
 
     dados_json = {
-        **info,
+        **{k: v for k, v in info.items() if k != "sobreposicao"},
         "metricas": m,
         "por_categoria": rel["por_categoria"],
         "padroes_fn": rel["padroes_fn"],
@@ -227,6 +277,12 @@ def escrever_evidencias(rel: dict, saida: Path, info: dict) -> list[Path]:
         ],
         "invalidos": [{"url": desarmar(e["url"]), "erro": e["erro"]} for e in rel["invalidos"]],
     }
+    sob = info.get("sobreposicao")
+    if sob:
+        dados_json["sobreposicao_phiusiil"] = {
+            **{k: v for k, v in sob.items() if k != "dominios_repetidos"},
+            "dominios_repetidos": [{**d, "dominio": desarmar(d["dominio"])} for d in sob["dominios_repetidos"]],
+        }
     p_json = saida / "EVD05_avaliacao_externa.json"
     p_json.write_text(json.dumps(dados_json, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -235,7 +291,7 @@ def escrever_evidencias(rel: dict, saida: Path, info: dict) -> list[Path]:
         "# EVD05 - Avaliação externa e testes adversariais (TAR11)",
         "",
         f"Data: {info['data']}. Modelo: {info['modelo']} (limiar {info['limiar']}). "
-        f"{m['n']} URLs válidos de fora do PhiUSIIL; {len(rel['invalidos'])} inválidos. "
+        f"{m['n']} URLs válidos do conjunto externo; {len(rel['invalidos'])} inválidos. "
         "URLs em texto desarmado: não abrir (REQ06).",
         "",
         "## Métricas (phishing = classe positiva)",
@@ -259,6 +315,27 @@ def escrever_evidencias(rel: dict, saida: Path, info: dict) -> list[Path]:
             "do que legítimos e os legítimos são sites muito conhecidos.",
             "",
         ]
+    if sob:
+        dentro, fora = sob["no_phiusiil"], sob["fora_do_phiusiil"]
+        linhas += [
+            "## Sobreposição com o PhiUSIIL",
+            "",
+            f"Comparação pelo domínio registado (o que o modelo vê) com os {sob['dominios_phiusiil']} domínios "
+            "do CSV completo do PhiUSIIL (treino, validação e teste).",
+            "",
+            "| Grupo | n | Phishing | Legítimos | Precisão | Recall | F1 |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for nome, g in (("Todos", m), ("Domínio já existe no PhiUSIIL", dentro), ("Domínio novo (fora do PhiUSIIL)", fora)):
+            (gvn, gfp), (gfn, gvp) = g["matriz_confusao"]
+            linhas.append(f"| {nome} | {g['n']} | {gfn + gvp} | {gvn + gfp} | {g['precisao']:.1%} | {g['recall']:.1%} | {g['f1']:.1%} |")
+        linhas += ["", "Domínios do conjunto externo que já existem no PhiUSIIL:", "",
+                   "| Domínio | Classe no conjunto externo | Classe(s) no PhiUSIIL | URLs | Detetados como phishing |",
+                   "|---|---|---|---|---|"]
+        for d in sob["dominios_repetidos"]:
+            linhas.append(f"| `{desarmar(d['dominio'])}` | {d['classe_externa']} | {', '.join(d['classes_phiusiil'])} "
+                          f"| {d['n']} | {d['detetados']} |")
+        linhas.append("")
     linhas += [
         "## Matriz de confusão",
         "",
@@ -285,7 +362,7 @@ def escrever_evidencias(rel: dict, saida: Path, info: dict) -> list[Path]:
         linhas.append(f"| {i} | `{desarmar(f['url'])}` | {f['categoria']} | {f['prob']:.3f} | {f['padrao']} |")
 
     if info.get("ficheiros"):
-        linhas += ["", "## Ficheiros de entrada (não versionados)", "", "| Ficheiro | SHA-256 |", "|---|---|"]
+        linhas += ["", "## Ficheiros de entrada (ver data/externo/fontes.md)", "", "| Ficheiro | SHA-256 |", "|---|---|"]
         for nome, h in info["ficheiros"].items():
             linhas.append(f"| `{nome}` | `{h}` |")
 
@@ -329,12 +406,20 @@ def main(argv=None) -> int:
     )
     parser.add_argument("--pasta", type=Path, default=PASTA_PADRAO, help="pasta com os ficheiros .txt")
     parser.add_argument("--saida", type=Path, default=SAIDA_PADRAO, help="pasta onde escrever a EVD05")
+    parser.add_argument("--phiusiil", type=Path, default=PHIUSIIL_PADRAO,
+                        help="CSV do PhiUSIIL, para ver que domínios já existem no dataset (opcional)")
     args = parser.parse_args(argv)
 
     amostras = carregar_conjunto(args.pasta)
     bundle = load_bundle()
     rel = avaliar(amostras)
+    sob = None
+    if args.phiusiil.exists():
+        sob = sobreposicao(rel, dominios_phiusiil(args.phiusiil))
+    else:
+        print(f"Aviso: {args.phiusiil} não existe; a sobreposição com o PhiUSIIL não foi verificada.")
     info = {
+        "sobreposicao": sob,
         "data": date.today().isoformat(),
         "modelo": bundle.get("model_name", "?"),
         "limiar": round(float(bundle.get("threshold", 0.5)), 4),
@@ -347,6 +432,9 @@ def main(argv=None) -> int:
     print(f"URLs avaliados: {m['n']} (inválidos: {len(rel['invalidos'])})")
     print(f"Precisão: {m['precisao']:.1%}  Recall: {m['recall']:.1%}  F1: {m['f1']:.1%}")
     print(f"Matriz de confusão [[VN, FP], [FN, VP]]: {m['matriz_confusao']}")
+    if sob:
+        f = sob["fora_do_phiusiil"]
+        print(f"Só domínios fora do PhiUSIIL (n={f['n']}): Precisão {f['precisao']:.1%}  Recall {f['recall']:.1%}  F1 {f['f1']:.1%}")
     print("Por categoria:")
     for cat, c in rel["por_categoria"].items():
         print(f"  {cat:<26} {c['acertos']}/{c['n']} ({c['taxa_acerto']:.0%})")

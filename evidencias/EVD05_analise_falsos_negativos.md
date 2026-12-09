@@ -10,7 +10,22 @@ Modelo em uso: árvore de decisão (D01), limiar 0.5146. Conjunto externo: 61 le
 | Teste PhiUSIIL (EVD03) | 59,0 % | 42,8 % | 49,6 % |
 | Externo (TAR11) | 95,3 % | 33,6 % | 49,7 % |
 
-Fora do PhiUSIIL o recall desce ainda mais (de 42,8 % para 33,6 %): o modelo **deixa passar 81 de 122 phishing**. Fica muito longe do REQ02 (recall ≥ 90 %). A precisão externa é alta, mas não é comparável: os legítimos escolhidos são sites muito conhecidos e há mais phishing do que legítimos no conjunto.
+No conjunto externo o recall é 33,6 %: o modelo **deixa passar 81 de 122 phishing**. Fica muito longe do REQ02 (recall ≥ 90 %). A precisão externa é alta, mas não é comparável: os legítimos escolhidos são sites muito conhecidos e há mais phishing do que legítimos no conjunto.
+
+## Sobreposição com o PhiUSIIL (verificada)
+
+Nem todo o conjunto externo está "fora do PhiUSIIL". Comparando o domínio registado (o que o modelo vê) com os 175 508 domínios do CSV completo do PhiUSIIL (SHA-256 `a236549c…d1c6`, o do README):
+
+| Grupo | n | Phishing | Legítimos | Precisão | Recall | F1 |
+|---|---|---|---|---|---|---|
+| Todos | 183 | 122 | 61 | 95,3 % | 33,6 % | 49,7 % |
+| Domínio já existe no PhiUSIIL | 84 | 67 | 17 | 100 % | 6,0 % | 11,3 % |
+| Domínio novo (fora do PhiUSIIL) | 99 | 55 | 44 | 94,9 % | 67,3 % | 78,7 % |
+
+- Os 62 falsos negativos em plataformas de alojamento (`pages[.]dev`, `blogspot[.]com`, `vercel[.]app`...) estão **todos** em domínios que o PhiUSIIL já tem, marcados como phishing. Mesmo assim o modelo diz "legítimo": como só vê as 11 características do domínio registado, `blogspot[.]com` é igual a muitos domínios legítimos curtos e "limpos". A sobreposição não ajuda o modelo; é aqui que ele mais falha.
+- Só com domínios novos, o recall é 67,3 % (37 de 55), acima do teste do PhiUSIIL (42,8 %), mas ainda longe do REQ02. Este grupo tem sobretudo os casos adversariais construídos por nós, que o modelo apanha bem (`@`, punycode, subdomínios enganadores).
+- Alguns legítimos externos aparecem no PhiUSIIL só como phishing (`google[.]com`, `x[.]com`, `dropbox[.]com`): no PhiUSIIL há páginas de phishing alojadas nesses serviços.
+- A lista completa dos domínios repetidos está em `EVD05_avaliacao_externa.md`.
 
 ## Porque falha (81 falsos negativos)
 
@@ -33,9 +48,9 @@ Falsos positivos: `sns24[.]gov[.]pt` e `cp[.]pt`. São domínios muito curtos ou
 
 ## Conclusões e propostas
 
-1. O principal ponto cego é o **alojamento gratuito**: 77 % dos falsos negativos. Sem estes casos, o recall externo seria 68 % (41 de 60).
+1. O principal ponto cego é o **alojamento gratuito**: 77 % dos falsos negativos. Sem os URLs alojados em plataformas (63 de phishing, dos quais só 1 foi detetado, em `square[.]site`), o recall externo seria 68 % (40 de 59).
 2. Proposta para a v1.0: incluir o **subdomínio** nas features quando o domínio registado é uma plataforma conhecida (por exemplo, usar a lista *private* do PSL no `tldextract`, com `include_psl_private_domains=True`). Isto obriga a voltar a treinar o modelo (fora do âmbito da TAR11).
 3. **Normalizar os IDN** para punycode (`host.encode("idna")`) antes de extrair as features, para o mesmo domínio ter sempre o mesmo resultado. Em alternativa ou em complemento, acrescentar ao `explain()` um aviso de "letras de outro alfabeto no domínio".
 4. Acrescentar uma feature de **semelhança com marcas conhecidas** (distância de edição para `paypal`, `microsoft`...), para apanhar homóglifos sem dígitos e marcas com outro TLD.
 5. Os encurtadores não podem ser resolvidos sem violar o REQ06: a app deve **avisar** que o destino é desconhecido, em vez de dizer "legítimo".
-6. Limitações desta avaliação: conjunto pequeno (183 URLs), phishing de um só feed e de um só dia, casos adversariais construídos por nós, e legítimos escolhidos à mão. Os SHA-256 dos ficheiros de entrada estão na EVD05 para se saber exatamente que conjunto foi usado.
+6. Limitações desta avaliação: conjunto pequeno (183 URLs), phishing de um só feed e de um só dia, casos adversariais construídos por nós, e legítimos escolhidos à mão. Os SHA-256 dos ficheiros de entrada estão na EVD05 e em `data/externo/fontes.md` para se saber exatamente que conjunto foi usado.

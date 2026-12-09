@@ -4,7 +4,7 @@
   "limiar": 0.5146,
   "ficheiros": {
     "adversariais.txt": "6ae2c7b476d526ba0eceb367fb354f4583240ab4e5f1594ebc8daf6ddd568a20",
-    "legitimos.txt": "5cdc341b3f0801518cc2b1e30c9a860d8968999dad32c0918fa52500a51a20be",
+    "legitimos.txt": "1129ec80b1f8cbb867b379ca9c37f96e5bc698559afaf9c2ab8904e6f8fb4486",
     "phishing_openphish.txt": "99e4a751f343a1c8fa38e67441cf27ea39831ce10d66a3e97fd2e87a65f3c5a9"
   },
   "phiusiil": {
@@ -595,5 +595,299 @@
       "prob": 0.7609
     }
   ],
-  "invalidos": []
+  "invalidos": [],
+  "sobreposicao_phiusiil": {
+    "dominios_phiusiil": 175508,
+    "no_phiusiil": {
+      "n": 84,
+      "precisao": 1.0,
+      "recall": 0.0597,
+      "f1": 0.1127,
+      "exatidao": 0.25,
+      "matriz_confusao": [
+        [
+          17,
+          0
+        ],
+        [
+          63,
+          4
+        ]
+      ]
+    },
+    "fora_do_phiusiil": {
+      "n": 99,
+      "precisao": 0.9487,
+      "recall": 0.6727,
+      "f1": 0.7872,
+      "exatidao": 0.798,
+      "matriz_confusao": [
+        [
+          42,
+          2
+        ],
+        [
+          18,
+          37
+        ]
+      ]
+    },
+    "dominios_repetidos": [
+      {
+        "dominio": "pages[.]dev",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 25,
+        "detetados": 0
+      },
+      {
+        "dominio": "blogspot[.]com",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 16,
+        "detetados": 0
+      },
+      {
+        "dominio": "vercel[.]app",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 6,
+        "detetados": 0
+      },
+      {
+        "dominio": "gitbook[.]io",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 4,
+        "detetados": 0
+      },
+      {
+        "dominio": "google[.]com",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 4,
+        "detetados": 0
+      },
+      {
+        "dominio": "netlify[.]app",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 3,
+        "detetados": 0
+      },
+      {
+        "dominio": "workers[.]dev",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 3,
+        "detetados": 0
+      },
+      {
+        "dominio": "linkedin[.]com",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo",
+          "phishing"
+        ],
+        "n": 2,
+        "detetados": 0
+      },
+      {
+        "dominio": "weebly[.]com",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 2,
+        "detetados": 0
+      },
+      {
+        "dominio": "amazon[.]com",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "bbc[.]com",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "bit[.]ly",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "cutt[.]ly",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "legitimo",
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "dropbox[.]com",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "godaddysites[.]com",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "is[.]gd",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 1
+      },
+      {
+        "dominio": "mozilla[.]org",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "office[.]com",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo",
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "publico[.]pt",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "python[.]org",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "rb[.]gy",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 1
+      },
+      {
+        "dominio": "santander[.]pt",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "square[.]site",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 1
+      },
+      {
+        "dominio": "stackoverflow[.]com",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "t[.]co",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 1
+      },
+      {
+        "dominio": "tinyurl[.]com",
+        "classe_externa": "phishing",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "x[.]com",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "phishing"
+        ],
+        "n": 1,
+        "detetados": 0
+      },
+      {
+        "dominio": "zoom[.]us",
+        "classe_externa": "legitimo",
+        "classes_phiusiil": [
+          "legitimo"
+        ],
+        "n": 1,
+        "detetados": 0
+      }
+    ]
+  }
 }

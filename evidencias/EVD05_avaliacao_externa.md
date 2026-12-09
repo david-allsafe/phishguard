@@ -1,6 +1,6 @@
 # EVD05 - Avaliação externa e testes adversariais (TAR11)
 
-Data: 2026-12-09. Modelo: arvore_decisao (limiar 0.5146). 183 URLs válidos de fora do PhiUSIIL; 0 inválidos. URLs em texto desarmado: não abrir (REQ06).
+Data: 2026-12-09. Modelo: arvore_decisao (limiar 0.5146). 183 URLs válidos do conjunto externo; 0 inválidos. URLs em texto desarmado: não abrir (REQ06).
 
 ## Métricas (phishing = classe positiva)
 
@@ -16,6 +16,49 @@ Data: 2026-12-09. Modelo: arvore_decisao (limiar 0.5146). 183 URLs válidos de f
 | Externo (TAR11) | 183 | 95.3% | 33.6% | 49.7% |
 
 A precisão externa não é comparável diretamente: o conjunto externo tem mais phishing do que legítimos e os legítimos são sites muito conhecidos.
+
+## Sobreposição com o PhiUSIIL
+
+Comparação pelo domínio registado (o que o modelo vê) com os 175508 domínios do CSV completo do PhiUSIIL (treino, validação e teste).
+
+| Grupo | n | Phishing | Legítimos | Precisão | Recall | F1 |
+|---|---|---|---|---|---|---|
+| Todos | 183 | 122 | 61 | 95.3% | 33.6% | 49.7% |
+| Domínio já existe no PhiUSIIL | 84 | 67 | 17 | 100.0% | 6.0% | 11.3% |
+| Domínio novo (fora do PhiUSIIL) | 99 | 55 | 44 | 94.9% | 67.3% | 78.7% |
+
+Domínios do conjunto externo que já existem no PhiUSIIL:
+
+| Domínio | Classe no conjunto externo | Classe(s) no PhiUSIIL | URLs | Detetados como phishing |
+|---|---|---|---|---|
+| `pages[.]dev` | phishing | phishing | 25 | 0 |
+| `blogspot[.]com` | phishing | phishing | 16 | 0 |
+| `vercel[.]app` | phishing | phishing | 6 | 0 |
+| `gitbook[.]io` | phishing | phishing | 4 | 0 |
+| `google[.]com` | legitimo | phishing | 4 | 0 |
+| `netlify[.]app` | phishing | phishing | 3 | 0 |
+| `workers[.]dev` | phishing | phishing | 3 | 0 |
+| `linkedin[.]com` | legitimo | legitimo, phishing | 2 | 0 |
+| `weebly[.]com` | phishing | phishing | 2 | 0 |
+| `amazon[.]com` | legitimo | legitimo | 1 | 0 |
+| `bbc[.]com` | legitimo | legitimo | 1 | 0 |
+| `bit[.]ly` | phishing | phishing | 1 | 0 |
+| `cutt[.]ly` | phishing | legitimo, phishing | 1 | 0 |
+| `dropbox[.]com` | legitimo | phishing | 1 | 0 |
+| `godaddysites[.]com` | phishing | phishing | 1 | 0 |
+| `is[.]gd` | phishing | phishing | 1 | 1 |
+| `mozilla[.]org` | legitimo | legitimo | 1 | 0 |
+| `office[.]com` | legitimo | legitimo, phishing | 1 | 0 |
+| `publico[.]pt` | legitimo | legitimo | 1 | 0 |
+| `python[.]org` | legitimo | legitimo | 1 | 0 |
+| `rb[.]gy` | phishing | phishing | 1 | 1 |
+| `santander[.]pt` | legitimo | legitimo | 1 | 0 |
+| `square[.]site` | phishing | phishing | 1 | 1 |
+| `stackoverflow[.]com` | legitimo | legitimo | 1 | 0 |
+| `t[.]co` | phishing | phishing | 1 | 1 |
+| `tinyurl[.]com` | phishing | phishing | 1 | 0 |
+| `x[.]com` | legitimo | phishing | 1 | 0 |
+| `zoom[.]us` | legitimo | legitimo | 1 | 0 |
 
 ## Matriz de confusão
 
@@ -135,12 +178,12 @@ A precisão externa não é comparável diretamente: o conjunto externo tem mais
 | 80 | `hxxp://bugvk-2fb-abif-6gek6-01122026-aa[.]pages[.]dev/` | feed | 0.354 | Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial. |
 | 81 | `hxxp://yurbex-biz-skomvane-flintaro[.]pages[.]dev/` | feed | 0.354 | Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial. |
 
-## Ficheiros de entrada (não versionados)
+## Ficheiros de entrada (ver data/externo/fontes.md)
 
 | Ficheiro | SHA-256 |
 |---|---|
 | `adversariais.txt` | `6ae2c7b476d526ba0eceb367fb354f4583240ab4e5f1594ebc8daf6ddd568a20` |
-| `legitimos.txt` | `5cdc341b3f0801518cc2b1e30c9a860d8968999dad32c0918fa52500a51a20be` |
+| `legitimos.txt` | `1129ec80b1f8cbb867b379ca9c37f96e5bc698559afaf9c2ab8904e6f8fb4486` |
 | `phishing_openphish.txt` | `99e4a751f343a1c8fa38e67441cf27ea39831ce10d66a3e97fd2e87a65f3c5a9` |
 
 ## Falsos positivos

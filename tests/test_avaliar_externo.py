@@ -90,6 +90,37 @@ def test_tst09_avaliacao_externa_sem_rede(conjunto, tmp_path, sem_rede):  # TST0
     assert urls and not any(u.startswith(("http://", "https://")) for u in urls)
 
 
+def test_tst09_erro_no_predict_nao_para_a_avaliacao(conjunto, monkeypatch):  # TST09
+    import src.avaliar_externo as ae
+    original = ae.predict
+
+    def predict_com_falha(url):
+        if "bit.ly" in url:
+            raise RuntimeError("falha simulada")
+        return original(url)
+
+    monkeypatch.setattr(ae, "predict", predict_com_falha)
+    rel = avaliar(carregar_conjunto(conjunto))
+    assert rel["metricas"]["n"] == 4  # os outros URLs continuam a ser avaliados
+    assert any("falha simulada" in e["erro"] for e in rel["invalidos"])
+
+
+def test_tst09_sobreposicao_com_phiusiil(conjunto, tmp_path, sem_rede):  # TST09
+    from src.avaliar_externo import sobreposicao
+    rel = avaliar(carregar_conjunto(conjunto))
+    # Simula um PhiUSIIL que já tem wikipedia.org (legítimo) e bit.ly (phishing).
+    sob = sobreposicao(rel, {"wikipedia.org": {"legitimo"}, "bit.ly": {"phishing"}})
+    assert sob["no_phiusiil"]["n"] == 2
+    assert sob["fora_do_phiusiil"]["n"] == rel["metricas"]["n"] - 2
+    assert {d["dominio"] for d in sob["dominios_repetidos"]} == {"wikipedia.org", "bit.ly"}
+
+    saida = tmp_path / "evid"
+    info = {"data": "2026-12-09", "modelo": "teste", "limiar": 0.5, "ficheiros": [], "sobreposicao": sob}
+    escrever_evidencias(rel, saida, info)
+    texto = (saida / "EVD05_avaliacao_externa.md").read_text(encoding="utf-8")
+    assert "Sobreposição com o PhiUSIIL" in texto and "`bit[.]ly`" in texto
+
+
 def test_tst09_padrao_idn_unicode():  # TST09
     from src.avaliar_externo import padrao_falha
     assert padrao_falha("https://pаypal.com/signin", "idn_unicode").startswith("IDN em Unicode")
