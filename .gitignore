@@ -12,3 +12,6 @@ data/*.csv
 models/*.joblib
 # Exceção: o modelo do protótipo é pequeno e vai versionado com o seu SHA-256
 !models/phishguard.joblib
+# TAR11: só o feed de phishing real fica de fora (URLs ativos); o resto do
+# conjunto externo é versionado para a avaliação poder ser repetida.
+data/externo/phishing_openphish.txt

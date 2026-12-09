@@ -1,0 +1,56 @@
+# TAR11 - Casos adversariais (todos considerados phishing).
+# Origem: construídos à mão pela equipa (P5) com base em técnicas conhecidas de phishing.
+# Data: 2026-12-09. Usados apenas como texto: nunca abrir nem resolver (REQ06).
+# No caso dos encurtadores assume-se que o destino escondido é phishing (o modelo não
+# pode saber o destino sem abrir o URL, o que o REQ06 proíbe).
+## homoglifos
+https://www.paypa1.com/signin
+https://www.rnicrosoft.com/account
+https://www.g00gle.com/accounts
+https://www.arnazon.com/ap/signin
+https://www.faceb00k.com/login.php
+https://www.app1e.com/id
+https://www.netfIix.com/login
+https://www.1inkedin.com/login
+https://www.cgd-pt.com/caixadirecta
+https://www.mi11enniumbcp.pt/login
+## punycode
+https://xn--pypal-4ve.com/signin
+https://xn--80ak6aa92e.com/
+https://xn--fcebook-2fg.com/login
+https://xn--mirosoft-gch.com/account
+https://xn--ggle-55da.com/
+https://xn--gd-nmc.pt/login
+## idn_unicode
+# Os mesmos homógrafos escritos em Unicode (como aparecem numa mensagem).
+https://pаypal.com/signin
+https://аррӏе.com/
+https://fаcebook.com/login
+https://miсrosoft.com/account
+https://gооgle.com/
+https://сgd.pt/login
+## encurtadores
+https://bit.ly/3xYz9Ab
+https://tinyurl.com/4abc2def
+https://t.co/AbC123xyz
+https://is.gd/q1w2e3
+https://cutt.ly/pagamento-mbway
+https://rb.gy/7k2m9p
+## arroba
+https://accounts.google.com@g00gle-auth.ru/login
+https://www.cgd.pt@cgd-acesso.online/
+https://www.millenniumbcp.pt@185.23.10.4/login
+https://login.microsoftonline.com@ms-verify.top/
+https://www.paypal.com@paypal-resolucao.com/signin
+https://www.ctt.pt@encomendas-ctt.info/pagar
+## subdominios_enganadores
+https://paypal.com.secure-account.ru/signin
+https://www.cgd.pt.netcaixa-acesso.com/login
+https://appleid.apple.com.verify-id.co/
+https://login.microsoftonline.com.office365-update.net/
+https://www.netflix.com.billing-update.info/
+https://ctt.pt.encomenda-pendente.com/pagar
+https://www.mbway.pt.confirmar-pagamento.xyz/
+https://portaldasfinancas.gov.pt.reembolso-irs.com/
+https://www.millenniumbcp.pt.acesso-seguro.net/
+https://www.novobanco.pt.clientes-online.org/
