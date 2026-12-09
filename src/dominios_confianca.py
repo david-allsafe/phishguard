@@ -19,8 +19,10 @@ Regras de segurança da verificação:
 - Compara o domínio registado EXATO (ex.: "paypal.com"). Não chega conter o nome:
   paypal.com.conta-segura.ru, paypa1.com e paypal.com@evil.tk não passam.
 - IPs e domínios com caracteres não ASCII (IDN, ex.: "а" cirílico) nunca passam.
-- Se o caminho ou a consulta contiverem outro URL (ex.: google.com/url?q=https://...),
-  pode ser um redirecionamento aberto e a lista não se aplica.
+- Se o caminho ou a consulta contiverem outro URL ou algo com aspeto de domínio
+  (ex.: google.com/url?q=https://..., google.com/amp/s/evil.example/,
+  youtube.com/redirect?q=evil.example), pode ser um redirecionamento aberto e a lista
+  não se aplica. Extensões de ficheiro (.html, .aspx, .jpg...) não contam como domínio.
 
 Verificação (2026-12-09): lista inicial escrita à mão (P5) e depois confirmada
 domínio a domínio, sem abrir URLs suspeitos:
@@ -39,6 +41,7 @@ addons/support.mozilla.org e os redirecionadores l.facebook.com e l.instagram.co
 Qualquer domínio novo tem de ser confirmado da mesma forma antes de entrar.
 """
 
+import re
 from urllib.parse import unquote, urlsplit
 
 from src.features import _host, _is_ip, split_domain
@@ -111,14 +114,32 @@ def dominio_registado(url: str) -> str:
     return f"{dominio}.{sufixo}" if dominio and sufixo else ""
 
 
+# Algo com aspeto de domínio (ex.: "evil-login.example") no caminho ou na consulta.
+_PARECE_DOMINIO = re.compile(r"(?<![a-z0-9_-])([a-z0-9-]+(?:\.[a-z0-9-]+)*)\.([a-z]{2,})(?![a-z0-9-])")
+# Extensões de ficheiro comuns: "pagina.aspx" ou "foto.jpg" não são domínios.
+_EXTENSOES = frozenset({
+    "html", "htm", "shtml", "xhtml", "php", "asp", "aspx", "jsp", "cgi", "pl", "py", "do", "action",
+    "pdf", "txt", "csv", "xml", "json", "rss", "atom", "js", "css", "map",
+    "png", "jpg", "jpeg", "gif", "svg", "webp", "ico", "bmp", "avif",
+    "mp3", "mp4", "webm", "ogg", "wav", "mov",
+    "zip", "gz", "tar", "rar", "7z", "exe", "msi", "dmg", "apk",
+    "doc", "docx", "xls", "xlsx", "ppt", "pptx", "odt", "ods",
+    "woff", "woff2", "ttf", "eot",
+})
+
+
 def _tem_outro_url(url: str) -> bool:
-    """Deteta um possível redirecionamento: outro URL dentro do caminho, consulta ou fragmento."""
+    """Deteta um possível redirecionamento aberto: outro URL ou algo com aspeto de domínio
+    dentro do caminho, consulta ou fragmento (ex.: google.com/amp/s/evil-login.example/,
+    youtube.com/redirect?q=evil-login.example). Na dúvida, a lista não se aplica e decide o modelo."""
     try:
         partes = urlsplit(url.strip())
     except ValueError:
         return True
     resto = unquote(unquote(f"{partes.path}?{partes.query}#{partes.fragment}")).lower()
-    return "http:" in resto or "https:" in resto or "//" in resto
+    if "http:" in resto or "https:" in resto or "//" in resto:
+        return True
+    return any(m.group(2) not in _EXTENSOES for m in _PARECE_DOMINIO.finditer(resto))
 
 
 def dominio_confianca(url: str) -> bool:

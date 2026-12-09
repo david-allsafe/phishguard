@@ -53,10 +53,24 @@ def test_dominio_oficial_tem_risco_abaixo_de_3_porcento(url):
     "https://l.facebook.com/l.php?u=evil-example.tk",     # redirecionador
     "https://www.dges.gov.pt/",                           # retirado na verificação
     "https://www.cp.pt/",                                 # retirado na verificação
+    "https://www.google.com/amp/s/evil-login.example/",   # redirecionamento sem http (revisão do PR #32)
+    "https://www.youtube.com/redirect?q=evil-login.example",  # idem
+    "https://www.youtube.com/redirect?q=evil-login.example%2Fconta",  # codificado
+    "https://www.linkedin.com/redir/redirect?url=paypal.com.secure-account.ru",
 ])
 def test_imitacoes_nao_passam_pela_lista(url):
     assert not dominio_confianca(url)
     assert predict(url)["origem"] == "modelo"
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.cgd.pt/Particulares/Pages/Particulares_v2.aspx",  # extensão de ficheiro
+    "https://pt.wikipedia.org/wiki/Ficheiro:Logo.svg",
+    "https://www.python.org/downloads/release/python-3130/",
+    "https://www.istec.pt/index.php",
+])
+def test_ficheiros_no_caminho_nao_contam_como_dominio(url):
+    assert dominio_confianca(url)
 
 
 def test_dominio_fora_da_lista_usa_o_modelo():

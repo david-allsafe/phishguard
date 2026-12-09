@@ -90,14 +90,22 @@ def test_modelo_alterado_e_rejeitado(tmp_path):  # TST08
 # Exemplos construídos por nós para confirmar que o modelo não aprendeu a regra
 # "URL com caminho = phishing" (ver Limitações no README).
 
+@pytest.fixture
+def sem_lista(monkeypatch):
+    """Desliga a lista de domínios de confiança: quem decide é só o modelo (TST01 testa o modelo)."""
+    monkeypatch.setattr(predict_mod, "dominio_confianca", lambda url: False)
+
+
 @pytest.mark.parametrize("url", [
     "https://www.istec.pt",
     "https://pt.wikipedia.org/wiki/Phishing",
     "https://github.com/david-allsafe/phishguard/pull/10",
     "https://www.cgd.pt/Particulares/Pages/Particulares_v2.aspx",
 ])
-def test_sanidade_legitimos_com_caminho(url):  # TST01
-    assert predict(url)["label"] == "legitimo"
+def test_sanidade_legitimos_com_caminho(url, sem_lista):  # TST01
+    r = predict(url)
+    assert r["origem"] == "modelo"  # a lista está desligada: é o modelo que decide
+    assert r["label"] == "legitimo"
 
 
 @pytest.mark.parametrize("url", [
