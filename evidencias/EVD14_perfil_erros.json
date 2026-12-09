@@ -1,0 +1,32 @@
+{
+  "falsos_negativos": {
+    "n": 3724,
+    "comprimento_medio": 11.0,
+    "com_hifen_%": 2.8,
+    "com_digitos_%": 0.3,
+    "tld_com_%": 59.6,
+    "tld_abusado_%": 0.1,
+    "palavra_suspeita_%": 0.0,
+    "prob_media": 0.397
+  },
+  "verdadeiros_positivos": {
+    "n": 2785,
+    "comprimento_medio": 10.7,
+    "com_hifen_%": 30.4,
+    "com_digitos_%": 31.6,
+    "tld_com_%": 31.1,
+    "tld_abusado_%": 43.9,
+    "palavra_suspeita_%": 4.7,
+    "prob_media": 0.855
+  },
+  "verdadeiros_negativos": {
+    "n": 17866,
+    "comprimento_medio": 10.9,
+    "com_hifen_%": 2.6,
+    "com_digitos_%": 0.1,
+    "tld_com_%": 51.7,
+    "tld_abusado_%": 0.0,
+    "palavra_suspeita_%": 0.1,
+    "prob_media": 0.38
+  }
+}
