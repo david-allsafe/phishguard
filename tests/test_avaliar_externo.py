@@ -94,10 +94,10 @@ def test_tst09_erro_no_predict_nao_para_a_avaliacao(conjunto, monkeypatch):  # T
     import src.avaliar_externo as ae
     original = ae.predict
 
-    def predict_com_falha(url):
+    def predict_com_falha(url, **kwargs):
         if "bit.ly" in url:
             raise RuntimeError("falha simulada")
-        return original(url)
+        return original(url, **kwargs)
 
     monkeypatch.setattr(ae, "predict", predict_com_falha)
     rel = avaliar(carregar_conjunto(conjunto))
@@ -119,6 +119,16 @@ def test_tst09_sobreposicao_com_phiusiil(conjunto, tmp_path, sem_rede):  # TST09
     escrever_evidencias(rel, saida, info)
     texto = (saida / "EVD05_avaliacao_externa.md").read_text(encoding="utf-8")
     assert "Sobreposição com o PhiUSIIL" in texto and "`bit[.]ly`" in texto
+
+
+def test_tst09_metricas_so_modelo_e_com_lista(conjunto, sem_rede):  # TST09 (revisão do PR #32)
+    rel = avaliar(carregar_conjunto(conjunto))
+    com_lista = rel["metricas_com_lista"]
+    # wikipedia.org e github.com estão na lista: com a lista é ela que decide.
+    assert com_lista["decididos_pela_lista"] == 2
+    assert com_lista["n"] == rel["metricas"]["n"]
+    wiki = next(r for r in rel["resultados"] if "wikipedia" in r["url"])
+    assert wiki["origem"] == "lista_confianca" and wiki["pred_lista"] == 0
 
 
 def test_tst09_padrao_idn_unicode():  # TST09

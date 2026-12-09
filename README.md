@@ -36,6 +36,7 @@ Em Ubuntu/Debian, o comando é `python3` e o `venv` precisa de um pacote do sist
 ```bash
 python -m src.train                          # treina e gera models/ e evidencias/ (precisa do dataset em data/)
 python -m src.app "https://exemplo.com/login" # CLI
+python -m src.app --lote urls.txt --saida resultados.csv # CLI em lote (até 1 MB e 1000 URLs)
 streamlit run src/web.py                     # interface web em http://localhost:8501
 pytest -v                                    # testes
 ```
@@ -83,6 +84,16 @@ Divisão 70/15/15 estratificada, semente 42 e pesos de classe equilibrados. A pr
   de teste (recall 0.43). Muitos destes domínios têm um aspeto normal e só se distinguem pelo
   conteúdo da página, que o projeto não analisa (REQ06).
 - As listas de TLDs e de palavras suspeitas foram definidas por nós e não são exaustivas.
+- **Lista de domínios de confiança** (`src/dominios_confianca.py`, TAR12). Como o modelo só vê o
+  domínio registado, dava 35–44% de risco a sites oficiais muito conhecidos (ex.: `wikipedia.org`,
+  `cgd.pt`). Para 51 domínios oficiais (Estado, bancos, CTT, operadoras, ISTEC e serviços
+  internacionais), confirmados um a um na página oficial e/ou na Wikipédia, a app devolve 1% de
+  risco e **o modelo não decide**: o resultado mostra `origem = "lista_confianca"`. A lista só se
+  aplica ao domínio registado exato, sem IP nem IDN, sem subdomínios com conteúdo de utilizadores
+  (ex.: `sites.google.com`, `forms.office.com`) e sem nada com aspeto de outro domínio ou URL no
+  caminho ou na consulta (redirecionamentos abertos). Em todos os outros casos decide o modelo.
+  A lista não é exaustiva, tem de ser mantida à mão e um site oficial comprometido continuaria a
+  aparecer com 1%. Os testes do modelo (TST01) correm com a lista desligada.
 
 ## Fluxo de trabalho
 

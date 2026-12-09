@@ -1,0 +1,15 @@
+https://www.istec.pt/cursos/ctesp/
+https://pt.wikipedia.org/wiki/Phishing
+https://github.com/david-allsafe/phishguard/pull/10
+https://www.cgd.pt/Particulares/Pages/Particulares_v2.aspx
+http://secure-login.cgd-verify-account.xyz/update
+https://www.paypal.com@evil-example.tk/signin
+http://192.168.10.5/paypal/login.php
+https://www.mbway.pt.confirmar-pagamento.xyz/
+javascript:alert(1)
+exemplo.com
+https://exe mplo.com
+=HYPERLINK("http://evil-example.tk","Clique aqui")
++cmd|' /C calc'!A0
+@SUM(1+1)*cmd|' /C calc'!A0
+-2+3+cmd|' /C calc'!A0

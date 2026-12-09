@@ -4,7 +4,7 @@
   "limiar": 0.5146,
   "ficheiros": {
     "adversariais.txt": "6ae2c7b476d526ba0eceb367fb354f4583240ab4e5f1594ebc8daf6ddd568a20",
-    "legitimos.txt": "1129ec80b1f8cbb867b379ca9c37f96e5bc698559afaf9c2ab8904e6f8fb4486",
+    "legitimos.txt": "df5a9e11ca826a747074c054d4a25e080c6c383ab6196616308b06a18cb6ff22",
     "phishing_openphish.txt": "99e4a751f343a1c8fa38e67441cf27ea39831ce10d66a3e97fd2e87a65f3c5a9"
   },
   "phiusiil": {
@@ -30,6 +30,24 @@
         41
       ]
     ]
+  },
+  "metricas_com_lista": {
+    "n": 183,
+    "precisao": 0.9762,
+    "recall": 0.3361,
+    "f1": 0.5,
+    "exatidao": 0.5519,
+    "matriz_confusao": [
+      [
+        60,
+        1
+      ],
+      [
+        81,
+        41
+      ]
+    ],
+    "decididos_pela_lista": 45
   },
   "por_categoria": {
     "arroba": {
