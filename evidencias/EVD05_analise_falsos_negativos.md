@@ -46,6 +46,8 @@ Nem todo o conjunto externo está "fora do PhiUSIIL". Comparando o domínio regi
 
 Falsos positivos: `sns24[.]gov[.]pt` e `cp[.]pt`. São domínios muito curtos ou com dígitos e com sufixo composto, parecidos com o phishing do PhiUSIIL.
 
+**Com a lista de domínios de confiança (TAR12)**, 45 dos 183 URLs são decididos pela lista e não pelo modelo (campo `origem` do `predict()`). O `sns24[.]gov[.]pt` deixa de ser falso positivo; o `cp[.]pt` continua, porque saiu da lista na verificação dos domínios. Resultado da app: precisão 97,6 %, recall 33,6 % (igual), F1 50,0 %. Nenhum phishing do conjunto é decidido pela lista. Todos os números desta análise são **só do modelo**.
+
 ## Conclusões e propostas
 
 1. O principal ponto cego é o **alojamento gratuito**: 77 % dos falsos negativos. Sem os URLs alojados em plataformas (63 de phishing, dos quais só 1 foi detetado, em `square[.]site`), o recall externo seria 68 % (40 de 59).

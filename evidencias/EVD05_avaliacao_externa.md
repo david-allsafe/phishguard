@@ -4,9 +4,12 @@ Data: 2026-12-09. Modelo: arvore_decisao (limiar 0.5146). 183 URLs válidos do c
 
 ## Métricas (phishing = classe positiva)
 
-| Precisão | Recall | F1 | Exatidão |
-|---|---|---|---|
-| 95.3% | 33.6% | 49.7% | 54.6% |
+| Decisão | Precisão | Recall | F1 | Exatidão | VN | FP | FN | VP |
+|---|---|---|---|---|---|---|---|---|
+| Só modelo | 95.3% | 33.6% | 49.7% | 54.6% | 59 | 2 | 81 | 41 |
+| Modelo + lista de domínios de confiança (o que a app mostra) | 97.6% | 33.6% | 50.0% | 55.2% | 60 | 1 | 81 | 41 |
+
+Com a lista ligada, 45 URLs são decididos pela lista e não pelo modelo (campo `origem` do `predict()`). O resto desta evidência (comparação, sobreposição, matriz, categorias e falsos negativos) é só do modelo.
 
 ## Comparação com o teste do PhiUSIIL (mesmo modelo)
 
@@ -183,7 +186,7 @@ Domínios do conjunto externo que já existem no PhiUSIIL:
 | Ficheiro | SHA-256 |
 |---|---|
 | `adversariais.txt` | `6ae2c7b476d526ba0eceb367fb354f4583240ab4e5f1594ebc8daf6ddd568a20` |
-| `legitimos.txt` | `1129ec80b1f8cbb867b379ca9c37f96e5bc698559afaf9c2ab8904e6f8fb4486` |
+| `legitimos.txt` | `df5a9e11ca826a747074c054d4a25e080c6c383ab6196616308b06a18cb6ff22` |
 | `phishing_openphish.txt` | `99e4a751f343a1c8fa38e67441cf27ea39831ce10d66a3e97fd2e87a65f3c5a9` |
 
 ## Falsos positivos

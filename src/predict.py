@@ -5,6 +5,7 @@ Contrato: predict(url: str) -> {"label": "phishing" | "legitimo", "prob": float,
                                 "origem": "modelo" | "lista_confianca"}
 "prob" é a probabilidade estimada de o URL ser phishing (0 a 1).
 "origem" diz quem decidiu: o modelo ou a lista de domínios de confiança (dominios_confianca.py).
+predict(url, usar_lista=False) desliga a lista; serve só para avaliar o modelo sozinho (TAR11).
 "razoes" são os sinais de risco; "razoes_legitimo" são os sinais a favor de legítimo (TAR15).
 Quando o resultado é phishing, "razoes_legitimo" vem vazia, para não confundir o utilizador.
 
@@ -105,10 +106,11 @@ def explain_legitimo(url: str, features: dict) -> list:
 RAZAO_CONFIANCA = "Domínio oficial conhecido (lista de domínios de confiança)."
 
 
-def predict(url: str) -> dict:
+def predict(url: str, usar_lista: bool = True) -> dict:
+    """usar_lista=False desliga a lista de domínios de confiança (só para avaliar o modelo sozinho)."""
     bundle = load_bundle()  # verifica sempre a integridade do modelo (SHA-256)
     features = extract_features(url)
-    if dominio_confianca(url):
+    if usar_lista and dominio_confianca(url):
         # Domínio da lista de confiança: o modelo não o conhece, por isso não decide (ver dominios_confianca.py).
         prob, origem = PROB_CONFIANCA, "lista_confianca"
     else:

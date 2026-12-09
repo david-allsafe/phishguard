@@ -212,17 +212,26 @@ def avaliar(amostras: list[dict]) -> dict:
             erros.append({**a, "erro": str(e)})
             continue
         try:
-            r = predict(url)
+            app = predict(url)  # o que a aplicação mostra: modelo + lista de domínios de confiança
+            origem = app.get("origem", "modelo")
+            # Para avaliar o modelo sozinho, a lista é desligada nos domínios em que decidiu.
+            r = app if origem == "modelo" else predict(url, usar_lista=False)
         except Exception as e:  # um URL com problema não pode parar a avaliação toda
             erros.append({**a, "erro": f"predict(): {type(e).__name__}: {e}"})
             continue
-        pred = 1 if r["label"] == "phishing" else 0
-        resultados.append({**a, "dominio": dominio_registado(url), "pred": pred,
-                           "prob": round(r["prob"], 4), "razoes": r["razoes"]})
+        resultados.append({
+            **a, "dominio": dominio_registado(url),
+            "pred": 1 if r["label"] == "phishing" else 0,          # só modelo
+            "pred_lista": 1 if app["label"] == "phishing" else 0,  # modelo + lista
+            "origem": origem,
+            "prob": round(r["prob"], 4), "razoes": r["razoes"],
+        })
 
     y_true = [r["classe"] for r in resultados]
     y_pred = [r["pred"] for r in resultados]
     geral = calcular_metricas(y_true, y_pred)
+    com_lista = calcular_metricas(y_true, [r["pred_lista"] for r in resultados])
+    com_lista["decididos_pela_lista"] = sum(r["origem"] == "lista_confianca" for r in resultados)
 
     por_categoria = {}
     for cat in sorted({r["categoria"] for r in resultados}):
@@ -246,7 +255,8 @@ def avaliar(amostras: list[dict]) -> dict:
         padroes[fn["padrao"]] = padroes.get(fn["padrao"], 0) + 1
 
     return {
-        "metricas": geral,
+        "metricas": geral,  # só modelo (o resto da análise também é só do modelo)
+        "metricas_com_lista": com_lista,  # o que a aplicação devolve (modelo + lista)
         "por_categoria": por_categoria,
         "falsos_negativos": falsos_negativos,
         "falsos_positivos": falsos_positivos,
@@ -265,6 +275,7 @@ def escrever_evidencias(rel: dict, saida: Path, info: dict) -> list[Path]:
     dados_json = {
         **{k: v for k, v in info.items() if k != "sobreposicao"},
         "metricas": m,
+        "metricas_com_lista": rel.get("metricas_com_lista"),
         "por_categoria": rel["por_categoria"],
         "padroes_fn": rel["padroes_fn"],
         "falsos_negativos": [
@@ -296,11 +307,23 @@ def escrever_evidencias(rel: dict, saida: Path, info: dict) -> list[Path]:
         "",
         "## Métricas (phishing = classe positiva)",
         "",
-        "| Precisão | Recall | F1 | Exatidão |",
-        "|---|---|---|---|",
-        f"| {m['precisao']:.1%} | {m['recall']:.1%} | {m['f1']:.1%} | {m['exatidao']:.1%} |",
-        "",
+        "| Decisão | Precisão | Recall | F1 | Exatidão | VN | FP | FN | VP |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
+    lista = rel.get("metricas_com_lista")
+    for nome, g in (("Só modelo", m), ("Modelo + lista de domínios de confiança (o que a app mostra)", lista)):
+        if g:
+            (gvn, gfp), (gfn, gvp) = g["matriz_confusao"]
+            linhas.append(f"| {nome} | {g['precisao']:.1%} | {g['recall']:.1%} | {g['f1']:.1%} | {g['exatidao']:.1%} "
+                          f"| {gvn} | {gfp} | {gfn} | {gvp} |")
+    linhas.append("")
+    if lista:
+        linhas += [
+            f"Com a lista ligada, {lista['decididos_pela_lista']} URLs são decididos pela lista e não pelo modelo "
+            "(campo `origem` do `predict()`). O resto desta evidência (comparação, sobreposição, matriz, "
+            "categorias e falsos negativos) é só do modelo.",
+            "",
+        ]
     ref = info.get("phiusiil")
     if ref:
         linhas += [
@@ -432,6 +455,9 @@ def main(argv=None) -> int:
     print(f"URLs avaliados: {m['n']} (inválidos: {len(rel['invalidos'])})")
     print(f"Precisão: {m['precisao']:.1%}  Recall: {m['recall']:.1%}  F1: {m['f1']:.1%}")
     print(f"Matriz de confusão [[VN, FP], [FN, VP]]: {m['matriz_confusao']}")
+    lista = rel["metricas_com_lista"]
+    print(f"Modelo + lista ({lista['decididos_pela_lista']} decididos pela lista): Precisão {lista['precisao']:.1%}  "
+          f"Recall {lista['recall']:.1%}  F1 {lista['f1']:.1%}")
     if sob:
         f = sob["fora_do_phiusiil"]
         print(f"Só domínios fora do PhiUSIIL (n={f['n']}): Precisão {f['precisao']:.1%}  Recall {f['recall']:.1%}  F1 {f['f1']:.1%}")
