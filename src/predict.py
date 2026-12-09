@@ -4,6 +4,7 @@ Contrato: predict(url: str) -> {"label": "phishing" | "legitimo", "prob": float,
                                 "razoes": list[str], "razoes_legitimo": list[str]}
 "prob" é a probabilidade estimada de o URL ser phishing (0 a 1).
 "razoes" são os sinais de risco; "razoes_legitimo" são os sinais a favor de legítimo (TAR15).
+Quando o resultado é phishing, "razoes_legitimo" vem vazia, para não confundir o utilizador.
 
 Segurança: o modelo é guardado em joblib (formato pickle), que pode executar código
 ao ser carregado. Por isso, antes de o carregar, comparamos o SHA-256 do ficheiro
@@ -84,7 +85,8 @@ def explain_legitimo(url: str, features: dict) -> list:
     s = url_signals(url)
     sinais = []
     if s["has_https"]:
-        sinais.append("Usa HTTPS.")
+        # HTTPS é um sinal fraco: 48,7 % do phishing também o usa (EVD15).
+        sinais.append("Usa HTTPS (comum também em phishing).")
     if not s["has_ip"] and not s["has_at"]:
         sinais.append("Não contém '@' nem endereço IP.")
         # As regras seguintes só fazem sentido quando há um domínio (não um IP).
@@ -102,9 +104,11 @@ def predict(url: str) -> dict:
     features = extract_features(url)
     X = pd.DataFrame([features], columns=FEATURE_NAMES)
     prob = float(bundle["model"].predict_proba(X)[0][1])
+    label = "phishing" if prob >= bundle.get("threshold", THRESHOLD) else "legitimo"
     return {
-        "label": "phishing" if prob >= bundle.get("threshold", THRESHOLD) else "legitimo",
+        "label": label,
         "prob": prob,
         "razoes": explain(url, features),
-        "razoes_legitimo": explain_legitimo(url, features),
+        # Num resultado de phishing não mostramos sinais a favor (revisão do PR #28).
+        "razoes_legitimo": explain_legitimo(url, features) if label == "legitimo" else [],
     }

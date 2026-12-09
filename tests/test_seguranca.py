@@ -7,7 +7,7 @@ import pytest
 
 from src import predict as predict_mod
 from src.features import extract_features, url_signals
-from src.predict import predict
+from src.predict import explain_legitimo, predict
 from src.validation import validate_url
 
 
@@ -118,9 +118,21 @@ def test_tst05_legitimo_tem_pelo_menos_3_razoes():  # TST05
 
 
 def test_explicacoes_nao_se_contradizem():
+    url = "https://www.paypal.com@evil-example.tk/signin"
+    sinais = explain_legitimo(url, extract_features(url))
+    assert "Não contém '@' nem endereço IP." not in sinais
+    assert not any(s.startswith("O TLD") for s in sinais)
+
+
+def test_phishing_nao_mostra_sinais_a_favor():  # revisão do PR #28
     r = predict("https://www.paypal.com@evil-example.tk/signin")
-    assert "Não contém '@' nem endereço IP." not in r["razoes_legitimo"]
-    assert not any(s.startswith("O TLD") for s in r["razoes_legitimo"])
+    assert r["label"] == "phishing"
+    assert r["razoes_legitimo"] == []
+
+
+def test_https_tem_ressalva():  # revisão do PR #28 (EVD15)
+    r = predict("https://www.istec.pt/")
+    assert "Usa HTTPS (comum também em phishing)." in r["razoes_legitimo"]
 
 
 # --- REQ05: tempo de resposta -------------------------------------------------------
