@@ -37,7 +37,8 @@ def analisar(url_bruto: str) -> int:
     print(f"Probabilidade: {r['prob']:.0%}")
     print(f"Tempo:         {duracao:.3f} s")
     mostrar_grupo("Sinais de risco", r["razoes"])
-    mostrar_grupo("Sinais a favor de legítimo", r["razoes_legitimo"])
+    if r["label"] == "legitimo":
+        mostrar_grupo("Sinais a favor de legítimo", r["razoes_legitimo"])
     return 0
 
 
