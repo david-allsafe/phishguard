@@ -1,0 +1,3 @@
+# TAR12 (REQ07): o servidor recusa uploads acima de 1 MB (o código também verifica).
+[server]
+maxUploadSize = 1

@@ -36,6 +36,7 @@ Em Ubuntu/Debian, o comando é `python3` e o `venv` precisa de um pacote do sist
 ```bash
 python -m src.train                          # treina e gera models/ e evidencias/ (precisa do dataset em data/)
 python -m src.app "https://exemplo.com/login" # CLI
+python -m src.app --lote urls.txt --saida resultados.csv # CLI em lote (até 1 MB e 1000 URLs)
 streamlit run src/web.py                     # interface web em http://localhost:8501
 pytest -v                                    # testes
 ```
