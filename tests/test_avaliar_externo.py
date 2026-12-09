@@ -1,0 +1,99 @@
+"""TAR11 (P5) - TST09: avaliação externa (REQ02) sem acesso à rede (REQ06)."""
+
+import json
+import socket
+
+import pytest
+
+from src.avaliar_externo import (
+    avaliar,
+    calcular_metricas,
+    carregar_conjunto,
+    desarmar,
+    escrever_evidencias,
+)
+
+
+@pytest.fixture
+def sem_rede(monkeypatch):
+    def bloquear(*args, **kwargs):
+        raise AssertionError("Tentativa de acesso à rede (viola REQ06)")
+    monkeypatch.setattr(socket, "socket", bloquear)
+    monkeypatch.setattr(socket, "create_connection", bloquear)
+    monkeypatch.setattr(socket, "getaddrinfo", bloquear)
+
+
+@pytest.fixture
+def conjunto(tmp_path):
+    """Conjunto externo pequeno, escrito no teste (data/externo/ não é versionado)."""
+    (tmp_path / "legitimos.txt").write_text(
+        "# comentário\n"
+        "## geral\n"
+        "https://pt.wikipedia.org/wiki/Phishing\n"
+        "https://github.com/david-allsafe/phishguard/pull/10\n"
+        "nao-e-um-url\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "adversariais.txt").write_text(
+        "## arroba\n"
+        "https://www.paypal.com@evil-example.tk/signin\n"
+        "## subdominios_enganadores\n"
+        "http://secure-login.cgd-verify-account.xyz/update\n"
+        "## encurtadores\n"
+        "https://bit.ly/3xYz9Ab\n",
+        encoding="utf-8",
+    )
+    return tmp_path
+
+
+def test_tst09_metricas_calculadas_corretamente():  # TST09
+    m = calcular_metricas([1, 1, 1, 0, 0], [1, 1, 0, 0, 1])
+    assert m["matriz_confusao"] == [[1, 1], [1, 2]]  # [[VN, FP], [FN, VP]]
+    assert m["precisao"] == pytest.approx(2 / 3, abs=1e-4)
+    assert m["recall"] == pytest.approx(2 / 3, abs=1e-4)
+    assert m["f1"] == pytest.approx(2 / 3, abs=1e-4)
+
+
+def test_tst09_metricas_sem_divisao_por_zero():  # TST09
+    m = calcular_metricas([0, 0], [0, 0])
+    assert m["precisao"] == 0.0 and m["recall"] == 0.0 and m["f1"] == 0.0
+
+
+def test_tst09_le_classes_e_categorias(conjunto):  # TST09
+    amostras = carregar_conjunto(conjunto)
+    assert len(amostras) == 6  # comentários e "##" não contam
+    legit = [a for a in amostras if a["origem"] == "legitimos.txt"]
+    assert all(a["classe"] == 0 for a in legit)
+    assert {a["categoria"] for a in amostras if a["classe"] == 1} == {
+        "arroba", "subdominios_enganadores", "encurtadores",
+    }
+
+
+def test_tst09_avaliacao_externa_sem_rede(conjunto, tmp_path, sem_rede):  # TST09 / REQ02 / REQ06
+    rel = avaliar(carregar_conjunto(conjunto))
+    m = rel["metricas"]
+    # O URL inválido é marcado e não entra nas métricas.
+    assert len(rel["invalidos"]) == 1 and m["n"] == 5
+    assert sum(sum(linha) for linha in m["matriz_confusao"]) == 5
+    for chave in ("precisao", "recall", "f1"):
+        assert 0.0 <= m[chave] <= 1.0
+    # Todos os falsos negativos têm um padrão que explica a falha.
+    assert all(fn["padrao"] for fn in rel["falsos_negativos"])
+
+    saida = tmp_path / "evidencias"
+    info = {"data": "2026-12-09", "modelo": "teste", "limiar": 0.5, "ficheiros": []}
+    ficheiros = escrever_evidencias(rel, saida, info)
+    assert all(f.exists() for f in ficheiros)
+    # Nas evidências os URLs aparecem desarmados (não clicáveis).
+    dados = json.loads((saida / "EVD05_avaliacao_externa.json").read_text(encoding="utf-8"))
+    urls = [x["url"] for chave in ("falsos_negativos", "falsos_positivos", "invalidos") for x in dados[chave]]
+    assert urls and not any(u.startswith(("http://", "https://")) for u in urls)
+
+
+def test_tst09_padrao_idn_unicode():  # TST09
+    from src.avaliar_externo import padrao_falha
+    assert padrao_falha("https://pаypal.com/signin", "idn_unicode").startswith("IDN em Unicode")
+
+
+def test_tst09_desarmar_url():  # TST09
+    assert desarmar("https://bit.ly/abc") == "hxxps://bit[.]ly/abc"

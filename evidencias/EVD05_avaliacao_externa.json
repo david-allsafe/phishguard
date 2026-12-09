@@ -1,0 +1,599 @@
+{
+  "data": "2026-12-09",
+  "modelo": "arvore_decisao",
+  "limiar": 0.5146,
+  "ficheiros": {
+    "adversariais.txt": "6ae2c7b476d526ba0eceb367fb354f4583240ab4e5f1594ebc8daf6ddd568a20",
+    "legitimos.txt": "5cdc341b3f0801518cc2b1e30c9a860d8968999dad32c0918fa52500a51a20be",
+    "phishing_openphish.txt": "99e4a751f343a1c8fa38e67441cf27ea39831ce10d66a3e97fd2e87a65f3c5a9"
+  },
+  "phiusiil": {
+    "fonte": "EVD03_resultados_treino.json",
+    "n": 26309,
+    "precisao": 0.5902,
+    "recall": 0.4279,
+    "f1": 0.4961
+  },
+  "metricas": {
+    "n": 183,
+    "precisao": 0.9535,
+    "recall": 0.3361,
+    "f1": 0.497,
+    "exatidao": 0.5464,
+    "matriz_confusao": [
+      [
+        59,
+        2
+      ],
+      [
+        81,
+        41
+      ]
+    ]
+  },
+  "por_categoria": {
+    "arroba": {
+      "classe": 1,
+      "n": 6,
+      "acertos": 6,
+      "taxa_acerto": 1.0
+    },
+    "encurtadores": {
+      "classe": 1,
+      "n": 6,
+      "acertos": 3,
+      "taxa_acerto": 0.5
+    },
+    "feed": {
+      "classe": 1,
+      "n": 78,
+      "acertos": 8,
+      "taxa_acerto": 0.1026
+    },
+    "geral": {
+      "classe": 0,
+      "n": 45,
+      "acertos": 45,
+      "taxa_acerto": 1.0
+    },
+    "homoglifos": {
+      "classe": 1,
+      "n": 10,
+      "acertos": 7,
+      "taxa_acerto": 0.7
+    },
+    "idn_unicode": {
+      "classe": 1,
+      "n": 6,
+      "acertos": 1,
+      "taxa_acerto": 0.1667
+    },
+    "portugal": {
+      "classe": 0,
+      "n": 16,
+      "acertos": 14,
+      "taxa_acerto": 0.875
+    },
+    "punycode": {
+      "classe": 1,
+      "n": 6,
+      "acertos": 6,
+      "taxa_acerto": 1.0
+    },
+    "subdominios_enganadores": {
+      "classe": 1,
+      "n": 10,
+      "acertos": 10,
+      "taxa_acerto": 1.0
+    }
+  },
+  "padroes_fn": {
+    "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial.": 62,
+    "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais.": 5,
+    "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca.": 4,
+    "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum.": 4,
+    "Homóglifo: o domínio parece normal (sem hífens, dígitos ou TLD abusado).": 3,
+    "Encurtador: o destino real está escondido e o modelo não pode abrir o URL (REQ06).": 3
+  },
+  "falsos_negativos": [
+    {
+      "url": "hxxps://www[.]rnicrosoft[.]com/account",
+      "categoria": "homoglifos",
+      "prob": 0.4366,
+      "padrao": "Homóglifo: o domínio parece normal (sem hífens, dígitos ou TLD abusado)."
+    },
+    {
+      "url": "hxxps://www[.]arnazon[.]com/ap/signin",
+      "categoria": "homoglifos",
+      "prob": 0.4366,
+      "padrao": "Homóglifo: o domínio parece normal (sem hífens, dígitos ou TLD abusado)."
+    },
+    {
+      "url": "hxxps://www[.]netfIix[.]com/login",
+      "categoria": "homoglifos",
+      "prob": 0.4366,
+      "padrao": "Homóglifo: o domínio parece normal (sem hífens, dígitos ou TLD abusado)."
+    },
+    {
+      "url": "hxxps://pаypal[.]com/signin",
+      "categoria": "idn_unicode",
+      "prob": 0.5146,
+      "padrao": "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais."
+    },
+    {
+      "url": "hxxps://fаcebook[.]com/login",
+      "categoria": "idn_unicode",
+      "prob": 0.4366,
+      "padrao": "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais."
+    },
+    {
+      "url": "hxxps://miсrosoft[.]com/account",
+      "categoria": "idn_unicode",
+      "prob": 0.4366,
+      "padrao": "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais."
+    },
+    {
+      "url": "hxxps://gооgle[.]com/",
+      "categoria": "idn_unicode",
+      "prob": 0.5146,
+      "padrao": "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais."
+    },
+    {
+      "url": "hxxps://сgd[.]pt/login",
+      "categoria": "idn_unicode",
+      "prob": 0.3432,
+      "padrao": "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais."
+    },
+    {
+      "url": "hxxps://bit[.]ly/3xYz9Ab",
+      "categoria": "encurtadores",
+      "prob": 0.354,
+      "padrao": "Encurtador: o destino real está escondido e o modelo não pode abrir o URL (REQ06)."
+    },
+    {
+      "url": "hxxps://tinyurl[.]com/4abc2def",
+      "categoria": "encurtadores",
+      "prob": 0.4366,
+      "padrao": "Encurtador: o destino real está escondido e o modelo não pode abrir o URL (REQ06)."
+    },
+    {
+      "url": "hxxps://cutt[.]ly/pagamento-mbway",
+      "categoria": "encurtadores",
+      "prob": 0.354,
+      "padrao": "Encurtador: o destino real está escondido e o modelo não pode abrir o URL (REQ06)."
+    },
+    {
+      "url": "hxxps://www[.]roblox[.]com[.]pt/communities/704052000468/Adopt_meFAMILY",
+      "categoria": "feed",
+      "prob": 0.3542,
+      "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+    },
+    {
+      "url": "hxxp://abc-13[.]zitalaisha6y7709ing9[.]workers[.]dev/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://sign-verify-bbc5b7d7f152112a[.]ahrahman[.]workers[.]dev/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebook-trk[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebook-benjamin[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebooklogin99999[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://iz7lz-mi3-2an3-nfcbq-12-10-2026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://ifps62-20vaerx9m-arcadawebapps2[.]vercel[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://whatssep-grp-vip[.]vercel[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://approximation-parity-28ae[.]s3421[.]workers[.]dev/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://chat-whatsapp-phi[.]vercel[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://staticfile-f2413[.]wasmer[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://icicicobrand[.]anchoredgetechno[.]com/",
+      "categoria": "feed",
+      "prob": 0.3817,
+      "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+    },
+    {
+      "url": "hxxps://bx1413[.]craftum[.]io/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://site-sq34arzh8[.]godaddysites[.]com/",
+      "categoria": "feed",
+      "prob": 0.3817,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://142cee2[.]xelasiz[.]at/referal/zipo1hs[.]php",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+    },
+    {
+      "url": "hxxps://bitmrrtlogivr[.]gitbook[.]io/us",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://bitmrrtlogivr[.]gitbook[.]io/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://blockchain-loigen[.]gitbook[.]io/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://phenomenal-meerkat-d9c35b[.]netlify[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://roblox[.]com[.]gr/games/71895508397153/FASHIONABLY-LATE-Die-of-Death?privateServerLinkCode=26676135374151735703107772519650&game_id=71895508397153&game_name=FASHIONABLY-LATE-Die-of-Death",
+      "categoria": "feed",
+      "prob": 0.3542,
+      "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+    },
+    {
+      "url": "hxxps://roblox[.]com[.]gr/games/114162328499203/Find-the-Toons-312?privateServerLinkCode=26676135374151735703107772519650&game_id=114162328499203&game_name=Find-the-Toons-312",
+      "categoria": "feed",
+      "prob": 0.3542,
+      "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+    },
+    {
+      "url": "hxxps://roblox[.]com[.]gr/games/93091759101123/FPS-AirDrop-Arena-Update?privateServerLinkCode=26676135374151735703107772519650&game_id=93091759101123&game_name=FPS-AirDrop-Arena-Update",
+      "categoria": "feed",
+      "prob": 0.3542,
+      "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+    },
+    {
+      "url": "hxxps://sk-facebook[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebooksecurityhelp[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebook-space[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://thrshopee16[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://www[.]thrshopee16[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://www[.]acikdenlzmobilmenu[.]vercel[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://comfy-genie-270340[.]netlify[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebook-login-login[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://envio[.]whf[.]bz/ap7/finalboss/tana/corr[.]php",
+      "categoria": "feed",
+      "prob": 0.3432,
+      "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+    },
+    {
+      "url": "hxxp://envio[.]whf[.]bz/ap7/finalboss/tana/",
+      "categoria": "feed",
+      "prob": 0.3432,
+      "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+    },
+    {
+      "url": "hxxps://netflix-clone-nine-psi-61[.]vercel[.]app/index[.]html/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://instagramfollowers7894[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebooklogin239[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://sp18ct-vulma-biz-karen-zorex[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://zermari-kavluko-dazvani-cu[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://xelmavi-kxt-zorqela-r2t5hp87[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://76634511992-iiaajuqf-9565458-ijbk20wsrxlz[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://3r0a8-h8q-jeiy-43vef-09122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://u780m-052-1c54-fymrt-08122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://swwvjojvylc-9bnc23b3m-k7vdnl7aazm-suryjngffnyr-5zylrkad3qe[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://ce81i-emh-68l5-t2h8n-09122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://bhdclientes[.]netlify[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://dyy11-y8a-ju92-fi5sh-08122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://6tho3-y3n-dt8q-iak1w-09122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://vnqhjiaufzr-q0rxgasww-zvtnekr-2zkrhybsehx-2l0rwqepz[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://jewxh-dxy-bbrz-z9tfp-09122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://i2q2p-uuj-msem-x5gw7-08122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://9t2j7-dby-9s6c-0ecoi-09122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://kavzari-dazmuko-zermelo-cu[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://qernora-kxt-zanvori-a5x9dp18[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://vke7b-7rc-ojwm-zrayh-09122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://www[.]trezor-wallets-json-loading[.]vercel[.]app/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://oauthe-xfinity[.]weebly[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://www[.]replyusxfsurverynow[.]weebly[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebookfakelogin[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebook-ilham[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://kukcion-logiin[.]gitbook[.]io/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://instagram-users[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://instagramaccounthacks[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxps://facebookbfacebook[.]blogspot[.]com/",
+      "categoria": "feed",
+      "prob": 0.4366,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://lggir-pee-m76k-tlcji-12-10-2026-hh[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://j5qtu-09v-k5vg-7hpub-02122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://qqp7g-65g-84qg-w9h0p-02122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://fpdl9-r05-k3l2-qlkzg-02122026-hh[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://u53os-y2t-xdb3-n90ak-02122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://bugvk-2fb-abif-6gek6-01122026-aa[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    },
+    {
+      "url": "hxxp://yurbex-biz-skomvane-flintaro[.]pages[.]dev/",
+      "categoria": "feed",
+      "prob": 0.354,
+      "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+    }
+  ],
+  "falsos_positivos": [
+    {
+      "url": "hxxps://www[.]sns24[.]gov[.]pt/servico/",
+      "categoria": "portugal",
+      "prob": 0.9241
+    },
+    {
+      "url": "hxxps://www[.]cp[.]pt/passageiros/pt/consultar-horarios",
+      "categoria": "portugal",
+      "prob": 0.7609
+    }
+  ],
+  "invalidos": []
+}
