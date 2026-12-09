@@ -1,0 +1,69 @@
+# TAR11 - URLs legítimos COM caminho (o PhiUSIIL só tem páginas iniciais; alguns
+# domínios existem no PhiUSIIL: ver a secção "Sobreposição com o PhiUSIIL" da EVD05).
+# Origem: páginas internas de sites muito populares (critério da lista Tranco,
+# https://tranco-list.eu, não confirmadas uma a uma) e de sites portugueses conhecidos,
+# escolhidas e escritas à mão. Data: 2026-12-09.
+# Os URLs nunca são abertos nem resolvidos (REQ06).
+## geral
+https://www.google.com/maps/dir/Lisboa/Porto
+https://accounts.google.com/signin/v2/identifier
+https://support.google.com/accounts/answer/185839
+https://www.youtube.com/watch?v=dQw4w9WgXcQ
+https://www.youtube.com/feed/subscriptions
+https://en.wikipedia.org/wiki/Phishing
+https://pt.wikipedia.org/wiki/Seguran%C3%A7a_inform%C3%A1tica
+https://github.com/python/cpython/issues
+https://github.com/login
+https://docs.github.com/en/authentication/securing-your-account-with-two-factor-authentication-2fa
+https://stackoverflow.com/questions/tagged/python
+https://www.reddit.com/r/cybersecurity/
+https://www.linkedin.com/jobs/search/?keywords=ciberseguranca
+https://www.linkedin.com/login
+https://www.microsoft.com/pt-pt/microsoft-365/outlook/email-and-calendar-software-microsoft-outlook
+https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+https://learn.microsoft.com/en-us/windows/security/
+https://support.apple.com/pt-pt/HT201355
+https://www.apple.com/pt/iphone/
+https://appleid.apple.com/account/manage
+https://www.amazon.es/gp/css/order-history
+https://www.amazon.com/ap/signin
+https://www.netflix.com/browse/genre/34399
+https://help.netflix.com/pt/node/412
+https://www.paypal.com/myaccount/summary
+https://www.paypal.com/signin
+https://www.facebook.com/help/
+https://www.instagram.com/accounts/login/
+https://x.com/settings/security
+https://www.whatsapp.com/security
+https://web.whatsapp.com/
+https://drive.google.com/drive/my-drive
+https://docs.python.org/3/library/urllib.parse.html
+https://pypi.org/project/scikit-learn/
+https://www.bbc.com/news/technology
+https://www.nytimes.com/section/technology
+https://www.cloudflare.com/learning/access-management/phishing-attack/
+https://www.dropbox.com/login
+https://zoom.us/signin
+https://www.spotify.com/pt/account/overview/
+https://store.steampowered.com/login/
+https://www.booking.com/index.pt-pt.html
+https://www.ebay.com/mye/myebay/summary
+https://www.mozilla.org/pt-PT/firefox/new/
+https://www.office.com/?auth=2
+## portugal
+https://www.publico.pt/tecnologia
+https://www.sapo.pt/noticias/
+https://www.cgd.pt/Particulares/Contas/Pages/Contas.aspx
+https://www.millenniumbcp.pt/pt/particulares/Pages/Welcome.aspx
+https://www.novobanco.pt/particulares/contas
+https://www.santander.pt/particulares
+https://www.ctt.pt/particulares/enviar/encomendas
+https://www.portaldasfinancas.gov.pt/at/html/index.html
+https://www.sns24.gov.pt/servico/
+https://www.mbway.pt/perguntas-frequentes/
+https://www.ipma.pt/pt/otempo/prev.localidade.hora/
+https://www.olx.pt/imoveis/
+https://www.worten.pt/informatica-e-acessorios
+https://eportugal.gov.pt/servicos/pedir-o-cartao-de-cidadao
+https://www.cp.pt/passageiros/pt/consultar-horarios
+https://www.istec.pt/cursos/ctesp/
