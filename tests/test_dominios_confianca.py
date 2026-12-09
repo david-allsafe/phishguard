@@ -57,6 +57,8 @@ def test_dominio_oficial_tem_risco_abaixo_de_3_porcento(url):
     "https://www.youtube.com/redirect?q=evil-login.example",  # idem
     "https://www.youtube.com/redirect?q=evil-login.example%2Fconta",  # codificado
     "https://www.linkedin.com/redir/redirect?url=paypal.com.secure-account.ru",
+    "https://www.google.com/amp/s/192.168.1.5/login",     # IP no caminho (2.ª revisão do PR #32)
+    "https://www.youtube.com/redirect?q=10.0.0.7%2Flogin",  # IP na consulta, codificado
 ])
 def test_imitacoes_nao_passam_pela_lista(url):
     assert not dominio_confianca(url)

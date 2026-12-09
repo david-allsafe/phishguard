@@ -21,7 +21,7 @@ Regras de segurança da verificação:
 - IPs e domínios com caracteres não ASCII (IDN, ex.: "а" cirílico) nunca passam.
 - Se o caminho ou a consulta contiverem outro URL ou algo com aspeto de domínio
   (ex.: google.com/url?q=https://..., google.com/amp/s/evil.example/,
-  youtube.com/redirect?q=evil.example), pode ser um redirecionamento aberto e a lista
+  youtube.com/redirect?q=evil.example, google.com/amp/s/192.168.1.5/), pode ser um redirecionamento aberto e a lista
   não se aplica. Extensões de ficheiro (.html, .aspx, .jpg...) não contam como domínio.
 
 Verificação (2026-12-09): lista inicial escrita à mão (P5) e depois confirmada
@@ -116,6 +116,8 @@ def dominio_registado(url: str) -> str:
 
 # Algo com aspeto de domínio (ex.: "evil-login.example") no caminho ou na consulta.
 _PARECE_DOMINIO = re.compile(r"(?<![a-z0-9_-])([a-z0-9-]+(?:\.[a-z0-9-]+)*)\.([a-z]{2,})(?![a-z0-9-])")
+# Um endereço IPv4 no caminho ou na consulta (ex.: google.com/amp/s/192.168.1.5/login).
+_PARECE_IP = re.compile(r"(?<![0-9.])\d{1,3}(?:\.\d{1,3}){3}(?![0-9])")
 # Extensões de ficheiro comuns: "pagina.aspx" ou "foto.jpg" não são domínios.
 _EXTENSOES = frozenset({
     "html", "htm", "shtml", "xhtml", "php", "asp", "aspx", "jsp", "cgi", "pl", "py", "do", "action",
@@ -137,7 +139,7 @@ def _tem_outro_url(url: str) -> bool:
     except ValueError:
         return True
     resto = unquote(unquote(f"{partes.path}?{partes.query}#{partes.fragment}")).lower()
-    if "http:" in resto or "https:" in resto or "//" in resto:
+    if "http:" in resto or "https:" in resto or "//" in resto or _PARECE_IP.search(resto):
         return True
     return any(m.group(2) not in _EXTENSOES for m in _PARECE_DOMINIO.finditer(resto))
 
