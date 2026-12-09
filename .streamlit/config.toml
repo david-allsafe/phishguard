@@ -1,3 +1,19 @@
 # TAR12 (REQ07): o servidor recusa uploads acima de 1 MB (o código também verifica).
 [server]
 maxUploadSize = 1
+
+# Esconde o menu de programador do Streamlit (botão "Deploy" e afins).
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+# Tema da interface: azul-escuro sóbrio, uma cor de destaque.
+[theme]
+base = "dark"
+primaryColor = "#3B82F6"
+backgroundColor = "#0B1120"
+secondaryBackgroundColor = "#131C2E"
+textColor = "#E2E8F0"
+font = "sans serif"

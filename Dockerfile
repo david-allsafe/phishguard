@@ -9,6 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --chown=app:app src/ src/
 COPY --chown=app:app models/ models/
+COPY --chown=app:app .streamlit/ .streamlit/
 
 USER app
 EXPOSE 8501
