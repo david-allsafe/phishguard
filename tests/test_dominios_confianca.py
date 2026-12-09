@@ -48,6 +48,11 @@ def test_dominio_oficial_tem_risco_abaixo_de_3_porcento(url):
     "https://www.google.com/url?q=https%3A%2F%2Fevil-example.tk", # o mesmo, codificado
     "https://facebook-login-login.blogspot.com/",         # plataforma de alojamento
     "http://192.168.10.5/paypal/login.php",               # IP
+    "https://forum.vodafone.pt/t5/conta/td-p/1",          # fórum de utilizadores
+    "https://gist.github.com/utilizador/abc123",          # ficheiros de utilizadores
+    "https://l.facebook.com/l.php?u=evil-example.tk",     # redirecionador
+    "https://www.dges.gov.pt/",                           # retirado na verificação
+    "https://www.cp.pt/",                                 # retirado na verificação
 ])
 def test_imitacoes_nao_passam_pela_lista(url):
     assert not dominio_confianca(url)

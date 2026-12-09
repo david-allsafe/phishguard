@@ -8,7 +8,7 @@ app devolve PROB_CONFIANCA em vez da previsão do modelo.
 
 Critérios para entrar na lista (todos obrigatórios):
 1. É o domínio oficial de uma organização conhecida (Estado português, bancos,
-   correios e serviços muito usados), verificado pela equipa.
+   correios e serviços muito usados), confirmado numa fonte (ver "Verificação").
 2. Os subdomínios são controlados pela própria organização. Plataformas onde
    qualquer pessoa cria páginas (blogspot.com, pages.dev, vercel.app, github.io,
    sharepoint.com, dropbox.com...) NUNCA entram.
@@ -21,6 +21,22 @@ Regras de segurança da verificação:
 - IPs e domínios com caracteres não ASCII (IDN, ex.: "а" cirílico) nunca passam.
 - Se o caminho ou a consulta contiverem outro URL (ex.: google.com/url?q=https://...),
   pode ser um redirecionamento aberto e a lista não se aplica.
+
+Verificação (2026-12-09): lista inicial escrita à mão (P5) e depois confirmada
+domínio a domínio, sem abrir URLs suspeitos:
+- página oficial de cada organização (título, marca e, nos bancos, o n.º de registo
+  no Banco de Portugal no rodapé) e/ou caixa de informação da Wikipédia ("Sítio oficial");
+- bportugal.pt, cmvm.pt e diariodarepublica.pt: o site bloqueia leitores automáticos,
+  confirmados só pela Wikipédia; microsoftonline.com: login.microsoftonline.com
+  redireciona para office.com (Microsoft).
+Retirados por não ter sido possível confirmar: dges.gov.pt (a DGES foi substituída
+pelo IES e o site é agora só uma página de aviso), eportugal.gov.pt (certificado
+expirado), seg-social.pt (página sem conteúdo verificável), cp.pt (página sem
+conteúdo verificável), amazon.es e bbc.co.uk (site não respondeu).
+Subdomínios com conteúdo de utilizadores encontrados e excluídos: observar.ipma.pt,
+forum.vodafone.pt, commons/upload.wikimedia.org, gist.github.com, test.pypi.org,
+addons/support.mozilla.org e os redirecionadores l.facebook.com e l.instagram.com.
+Qualquer domínio novo tem de ser confirmado da mesma forma antes de entrar.
 """
 
 from urllib.parse import unquote, urlsplit
@@ -34,15 +50,12 @@ DOMINIOS_CONFIANCA: dict[str, frozenset] = {
     # Estado português
     "portaldasfinancas.gov.pt": frozenset(),
     "autenticacao.gov.pt": frozenset(),
-    "eportugal.gov.pt": frozenset(),
     "sns24.gov.pt": frozenset(),
     "sns.gov.pt": frozenset(),
-    "dges.gov.pt": frozenset(),
-    "seg-social.pt": frozenset(),
     "diariodarepublica.pt": frozenset(),
     "bportugal.pt": frozenset(),
     "cmvm.pt": frozenset(),
-    "ipma.pt": frozenset(),
+    "ipma.pt": frozenset({"observar"}),  # relatos de observação enviados pelo público
     # Bancos e pagamentos em Portugal
     "cgd.pt": frozenset(),
     "millenniumbcp.pt": frozenset(),
@@ -56,17 +69,16 @@ DOMINIOS_CONFIANCA: dict[str, frozenset] = {
     "mbway.pt": frozenset(),
     # Correios, transportes e telecomunicações
     "ctt.pt": frozenset(),
-    "cp.pt": frozenset(),
     "meo.pt": frozenset(),
     "nos.pt": frozenset(),
-    "vodafone.pt": frozenset(),
+    "vodafone.pt": frozenset({"forum"}),  # fórum da comunidade (mensagens de utilizadores)
     # Ensino e comunicação social
     "istec.pt": frozenset(),
     "publico.pt": frozenset(),
     "rtp.pt": frozenset(),
     # Serviços internacionais muito usados
     "wikipedia.org": frozenset(),
-    "wikimedia.org": frozenset(),
+    "wikimedia.org": frozenset({"commons", "upload"}),  # ficheiros enviados por utilizadores
     "google.com": frozenset({"sites", "docs", "drive", "script", "forms", "storage", "groups"}),
     "google.pt": frozenset({"sites", "docs", "drive", "script", "forms", "storage", "groups"}),
     "youtube.com": frozenset(),
@@ -77,19 +89,17 @@ DOMINIOS_CONFIANCA: dict[str, frozenset] = {
     "live.com": frozenset({"onedrive"}),
     "apple.com": frozenset(),
     "amazon.com": frozenset(),
-    "amazon.es": frozenset(),
     "paypal.com": frozenset(),
     "netflix.com": frozenset(),
     "linkedin.com": frozenset(),
-    "facebook.com": frozenset(),
-    "instagram.com": frozenset(),
+    "facebook.com": frozenset({"l", "lm"}),  # redirecionadores de links externos
+    "instagram.com": frozenset({"l"}),       # redirecionador de links externos
     "whatsapp.com": frozenset(),
-    "github.com": frozenset(),
+    "github.com": frozenset({"gist"}),       # código e ficheiros de utilizadores
     "stackoverflow.com": frozenset(),
     "python.org": frozenset(),
-    "pypi.org": frozenset(),
-    "mozilla.org": frozenset(),
-    "bbc.co.uk": frozenset(),
+    "pypi.org": frozenset({"test"}),         # índice de teste com pacotes de utilizadores
+    "mozilla.org": frozenset({"addons", "support"}),  # extensões e fórum de utilizadores
     "bbc.com": frozenset(),
     "booking.com": frozenset(),
     "spotify.com": frozenset(),
