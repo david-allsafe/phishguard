@@ -59,7 +59,58 @@ docker build -t phishguard .
 docker run --rm -p 8501:8501 phishguard
 ```
 
-## Resultados (conjunto de teste, 26 309 domínios)
+## Características do modelo
+
+O modelo publicado da v0.1 recebe 11 valores, pela seguinte ordem:
+
+1. `has_ip` indica um endereço IP.
+2. `domain_length` mede o comprimento do nome de domínio, sem o sufixo.
+3. `domain_num_hyphens` conta hífens nesse nome.
+4. `domain_num_digits` conta dígitos.
+5. `domain_digit_ratio` mede a proporção de dígitos.
+6. `domain_vowel_ratio` mede a proporção de vogais entre as letras.
+7. `domain_entropy` mede a entropia dos caracteres.
+8. `domain_has_suspicious_word` assinala palavras da lista de risco no domínio.
+9. `tld_length` mede o comprimento do sufixo público.
+10. `tld_num_labels` conta as partes desse sufixo.
+11. `tld_abused` assinala terminações da lista de TLDs frequentemente abusados.
+
+Após a revisão do PR #38, a TAR16 prepara **uma coluna adicional para o modelo**,
+`brand_edit_distance`, calculada apenas sobre o nome do domínio registado, sem sufixo.
+A distância de Levenshtein conta inserções, remoções e substituições até à marca mais
+próxima da lista `BRANDS`. Uma distância zero também ocorre num domínio oficial.
+O valor −1 corresponde a um IP ou à ausência de nome.
+
+O esquema contém 12 colunas. As 11 primeiras usam exatamente os valores da v0.1.
+A seleção das linhas e o agrupamento pelo domínio registado também seguem a v0.1.
+O parâmetro `legacy=True` de `load_dataset` permite construir as 11 colunas antigas
+sobre as mesmas linhas. A TAR17 deve usar os mesmos índices de divisão para comparar
+as duas versões e repetir a avaliação externa.
+
+Os seis sinais seguintes são fornecidos por `url_signals` e usados nas explicações.
+
+| Sinal explicativo | O que descreve |
+|---|---|
+| `has_hosting_subdomain` | Presença de um subdomínio de cliente numa plataforma conhecida. |
+| `hosting_subdomain_length` | Comprimento desse subdomínio em ASCII. |
+| `hosting_subdomain_num_digits` | Número de dígitos nesse subdomínio. |
+| `hosting_subdomain_has_suspicious_word` | Presença de uma palavra da lista de risco nesse subdomínio. |
+| `has_idn` | Presença de um nome internacionalizado válido, normalizado para punycode. |
+| `mixed_script` | Letras de alfabetos diferentes no mesmo rótulo, após descodificação para Unicode. |
+
+A distância à marca dentro do subdomínio também fica disponível em `url_signals` como
+sinal descritivo. `extract_features` calcula a distância exclusivamente sobre o nome
+registado na representação original da v0.1. A normalização IDNA aplica-se aos sinais
+explicativos. A aplicação apresenta alojamento e IDN como contexto, sem os transformar
+em regras automáticas de classificação. O caminho, a consulta e o fragmento ficam
+fora das características (D02, EVD15).
+
+A [EVD19](evidencias/EVD19_novas_caracteristicas.md) apresenta os valores dos exemplos e
+as contagens por classe que motivaram esta alteração. O relatório do `pip-audit` está
+em [EVD19_pip_audit.json](evidencias/EVD19_pip_audit.json).
+Para repetir os testes específicos, executar `python -m pytest -q tests/test_tar16.py`.
+
+## Resultados da v0.1 (conjunto de teste, 26 309 domínios)
 
 | Modelo | Accuracy | Precision | Recall | F1 | ROC AUC |
 |---|---|---|---|---|---|
@@ -76,7 +127,7 @@ Divisão 70/15/15 estratificada, semente 42 e pesos de classe equilibrados. A pr
 - **Fuga de informação no dataset.** No PhiUSIIL, todos os URLs legítimos são páginas iniciais
   `https://www.` sem caminho. A primeira versão, treinada com o URL completo, obteve 99,6% de
   accuracy, mas classificava `https://pt.wikipedia.org/wiki/Phishing` como phishing: o modelo
-  tinha aprendido a regra "URL com caminho = phishing". Por isso, o modelo passou a usar apenas
+  tinha aprendido a regra "URL com caminho = phishing". Por isso, o modelo da v0.1 passou a usar apenas
   características do **domínio registado**. Os restantes sinais (HTTPS, `@`, subdomínios, palavras
   suspeitas) são mostrados como razões e não entram na decisão. Os testes `test_sanidade_*`
   confirmam este comportamento com URLs que não pertencem ao dataset.

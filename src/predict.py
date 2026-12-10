@@ -22,7 +22,7 @@ import joblib
 import pandas as pd
 
 from src.dominios_confianca import PROB_CONFIANCA, dominio_confianca
-from src.features import FEATURE_NAMES, extract_features, url_signals
+from src.features import FEATURE_NAMES, FEATURE_NAMES_V01, extract_features, extract_features_v01, url_signals
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
 MODEL_PATH = MODELS_DIR / "phishguard.joblib"
@@ -48,7 +48,7 @@ def load_bundle(model_path: Path = MODEL_PATH, hash_path: Path = HASH_PATH) -> d
     if expected is None or _sha256(model_path) != expected:
         raise RuntimeError("Falha na verificação de integridade do modelo (SHA-256).")
     bundle = joblib.load(model_path)
-    if bundle.get("feature_names") != FEATURE_NAMES:
+    if bundle.get("feature_names") not in (FEATURE_NAMES_V01, FEATURE_NAMES):
         raise RuntimeError("O modelo foi treinado com features diferentes das atuais.")
     return bundle
 
@@ -77,6 +77,12 @@ def explain(url: str, features: dict) -> list:
         razoes.append(f"URL longo ({s['url_length']} caracteres).")
     if s["num_query_params"] >= 3:
         razoes.append(f"Muitos parâmetros na consulta ({s['num_query_params']}).")
+    if s["has_hosting_subdomain"]:
+        razoes.append("Usa um subdomínio de uma plataforma de alojamento partilhado, também comum em sites legítimos.")
+    if s["has_idn"]:
+        razoes.append("Tem um domínio internacionalizado (IDN), analisado localmente em punycode.")
+    if s["mixed_script"]:
+        razoes.append("Mistura letras de alfabetos diferentes no mesmo nome de domínio.")
     return razoes
 
 
@@ -109,12 +115,13 @@ RAZAO_CONFIANCA = "Domínio oficial conhecido (lista de domínios de confiança)
 def predict(url: str, usar_lista: bool = True) -> dict:
     """usar_lista=False desliga a lista de domínios de confiança (só para avaliar o modelo sozinho)."""
     bundle = load_bundle()  # verifica sempre a integridade do modelo (SHA-256)
-    features = extract_features(url)
+    columns = bundle["feature_names"]
+    features = extract_features_v01(url) if columns == FEATURE_NAMES_V01 else extract_features(url)
     if usar_lista and dominio_confianca(url):
         # Domínio da lista de confiança: o modelo não o conhece, por isso não decide (ver dominios_confianca.py).
         prob, origem = PROB_CONFIANCA, "lista_confianca"
     else:
-        X = pd.DataFrame([features], columns=FEATURE_NAMES)
+        X = pd.DataFrame([features], columns=columns)
         prob, origem = float(bundle["model"].predict_proba(X)[0][1]), "modelo"
     label = "phishing" if prob >= bundle.get("threshold", THRESHOLD) else "legitimo"
     razoes_legitimo = explain_legitimo(url, features) if label == "legitimo" else []

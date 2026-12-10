@@ -1,7 +1,6 @@
 """TAR07/TAR08 (P4) - Testes de features, validação e segurança."""
 
 import shutil
-import socket
 
 import pytest
 
@@ -12,15 +11,6 @@ from src.validation import validate_url
 
 
 # --- REQ06: análise estática, sem acesso à rede -------------------------------------
-
-@pytest.fixture
-def sem_rede(monkeypatch):
-    def bloquear(*args, **kwargs):
-        raise AssertionError("Tentativa de acesso à rede (viola REQ06)")
-    monkeypatch.setattr(socket, "socket", bloquear)
-    monkeypatch.setattr(socket, "create_connection", bloquear)
-    monkeypatch.setattr(socket, "getaddrinfo", bloquear)
-
 
 def test_req06_predict_nao_acede_a_rede(sem_rede):  # TST07 (parte automática)
     r = predict("http://secure-login.cgd-verify-account.xyz/update")
