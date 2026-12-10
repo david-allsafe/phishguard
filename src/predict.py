@@ -8,6 +8,7 @@ Contrato: predict(url: str) -> {"label": "phishing" | "legitimo", "prob": float,
 predict(url, usar_lista=False) desliga a lista; serve só para avaliar o modelo sozinho (TAR11).
 "razoes" são os sinais de risco; "razoes_legitimo" são os sinais a favor de legítimo (TAR15).
 Quando o resultado é phishing, "razoes_legitimo" vem vazia, para não confundir o utilizador.
+TAR18: quando o resultado é phishing, "razoes" tem sempre pelo menos 3 razões (ver razoes_phishing()).
 
 Segurança: o modelo é guardado em joblib (formato pickle), que pode executar código
 ao ser carregado. Por isso, antes de o carregar, comparamos o SHA-256 do ficheiro
@@ -20,14 +21,28 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
+from rapidfuzz.distance import Levenshtein
 
 from src.dominios_confianca import PROB_CONFIANCA, dominio_confianca
-from src.features import FEATURE_NAMES, FEATURE_NAMES_V01, extract_features, extract_features_v01, url_signals
+from src.features import (
+    BRANDS, FEATURE_NAMES, FEATURE_NAMES_V01, extract_features, extract_features_v01, split_domain, url_signals,
+)
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
 MODEL_PATH = MODELS_DIR / "phishguard.joblib"
 HASH_PATH = MODELS_DIR / "phishguard.joblib.sha256"
 THRESHOLD = 0.5
+MIN_RAZOES_PHISHING = 3  # TAR18 / REQ03
+
+# TAR18 - Serviços de encurtamento de URLs: o destino real fica escondido.
+SHORTENERS = frozenset({
+    "bit.ly", "buff.ly", "cutt.ly", "goo.gl", "is.gd", "ow.ly", "rb.gy", "s.id",
+    "shorturl.at", "t.co", "t.ly", "tiny.cc", "tinyurl.com",
+})
+# Números usados no lugar de letras para imitar uma marca (ex.: paypa1, g00gle).
+_NUMEROS_POR_LETRAS = str.maketrans({"0": "o", "1": "l", "3": "e", "4": "a", "5": "s", "7": "t"})
+# TLDs que, no início do endereço, fazem parecer outro site (ex.: ctt.pt.encomenda-pendente.com).
+_TLDS_IMITADOS = {"pt", "com", "net", "org", "gov", "br", "es"}
 
 
 def _sha256(path: Path) -> str:
@@ -83,6 +98,126 @@ def explain(url: str, features: dict) -> list:
         razoes.append("Tem um domínio internacionalizado (IDN), analisado localmente em punycode.")
     if s["mixed_script"]:
         razoes.append("Mistura letras de alfabetos diferentes no mesmo nome de domínio.")
+    razoes.extend(_razoes_imitacao(url))
+    return razoes
+
+
+def _marca_imitada(dominio: str) -> tuple[str, bool] | None:
+    """TAR18 - Devolve (marca, troca_numeros) se o domínio imitar uma marca de BRANDS."""
+    if not dominio or dominio in BRANDS:
+        return None  # o nome exato da marca não é uma imitação
+    trocado = dominio.translate(_NUMEROS_POR_LETRAS)
+    for candidato in (trocado, trocado.replace("l", "i")):
+        if candidato in BRANDS:
+            return candidato, True
+    marca = min(BRANDS, key=lambda b: Levenshtein.distance(dominio, b))
+    distancia = Levenshtein.distance(dominio, marca)
+    # Só para marcas compridas, para não confundir domínios curtos legítimos com marcas curtas.
+    if (distancia == 1 and len(marca) >= 5) or (distancia == 2 and len(marca) >= 8):
+        return marca, False
+    return None
+
+
+def _razoes_imitacao(url: str) -> list:
+    """TAR18 - Encurtadores, domínios falsos no início do endereço e marcas imitadas."""
+    sub, dominio, sufixo = split_domain(url)
+    if not dominio or not sufixo:
+        return []  # endereço IP ou domínio inválido
+    registado = f"{dominio}.{sufixo}"
+    razoes = []
+    if registado in SHORTENERS:
+        razoes.append("É um encurtador de endereços: o destino real fica escondido e só se veria abrindo o URL.")
+    partes = [p for p in sub.split(".") if p and p != "www"]
+    # Só quando o início acaba num TLD (ex.: ctt.pt.): um subdomínio com o nome de uma marca
+    # também existe em sites legítimos (ex.: microsoft.sharepoint.com).
+    if len(partes) >= 2 and partes[-1] in _TLDS_IMITADOS:
+        razoes.append(
+            f"O início do endereço imita outro site ({'.'.join(partes)}), "
+            f"mas o domínio verdadeiro é {registado}."
+        )
+    imitada = _marca_imitada(dominio.casefold())
+    if imitada:
+        marca, troca_numeros = imitada
+        if troca_numeros:
+            razoes.append(f"Troca letras por números para imitar a marca {marca} ({dominio}).")
+        else:
+            razoes.append(f"O nome do domínio ({dominio}) é parecido com a marca {marca}.")
+    return razoes
+
+
+def _frase_modelo(feature: str, maior: bool, valor: float, sufixo: str) -> str | None:
+    """Traduz um passo da Árvore de Decisão. None quando o passo não se explica bem
+    ao utilizador ou quando já existe uma regra em explain() sobre o mesmo sinal."""
+    n = int(valor)
+    if feature == "domain_length":
+        tamanho = "1 carácter" if n == 1 else f"{n} caracteres"
+        return (f"o nome do domínio é longo ({tamanho})" if maior
+                else f"o nome do domínio é muito curto ({tamanho})")
+    if feature == "domain_num_digits" and maior and valor < 3:  # 3 ou mais já é uma regra
+        return "o nome do domínio tem 1 dígito" if n == 1 else f"o nome do domínio tem {n} dígitos"
+    if feature == "domain_digit_ratio" and maior:
+        return "o nome do domínio tem muitos dígitos em relação às letras"
+    if feature == "domain_vowel_ratio" and not maior:
+        return f"o nome do domínio tem poucas vogais ({valor:.0%} das letras)"
+    if feature == "domain_entropy":
+        return ("o nome do domínio mistura muitos caracteres diferentes" if maior
+                else "o nome do domínio tem pouca variedade de caracteres")
+    if feature == "tld_num_labels" and maior:
+        return f"a terminação do domínio tem várias partes (.{sufixo})"
+    if feature == "brand_edit_distance" and not maior and valor >= 0:
+        return "o nome do domínio é parecido com uma marca conhecida"
+    return None
+
+
+def razoes_modelo(bundle: dict, features: dict, url: str, maximo: int = 2) -> list:
+    """TAR18 - Os passos da Árvore de Decisão que mais aumentaram o risco, em português.
+
+    Cada nó da árvore tem a proporção de phishing dos exemplos de treino que lá chegaram.
+    Um passo "aumenta o risco" quando o nó seguinte tem mais phishing do que o anterior.
+    Só funciona com árvores (o modelo da v0.1); com outro modelo devolve uma lista vazia.
+    """
+    modelo = bundle["model"]
+    arvore = getattr(modelo, "tree_", None)
+    if arvore is None:
+        return []
+    colunas = bundle["feature_names"]
+    X = pd.DataFrame([features], columns=colunas)
+    caminho = modelo.decision_path(X).indices
+    classe = list(modelo.classes_).index(1)
+
+    def prop_phishing(no: int) -> float:
+        valores = arvore.value[no][0]
+        return valores[classe] / valores.sum()
+
+    _, _, sufixo = split_domain(url)
+    passos = []
+    for no, seguinte in zip(caminho[:-1], caminho[1:]):
+        aumento = prop_phishing(seguinte) - prop_phishing(no)
+        feature = colunas[arvore.feature[no]]
+        valor = float(features[feature])
+        frase = _frase_modelo(feature, valor > arvore.threshold[no], valor, sufixo)
+        if aumento >= 0.05 and frase:
+            passos.append((aumento, frase))
+    frases = []
+    for _, frase in sorted(passos, key=lambda p: p[0], reverse=True):
+        if frase not in frases:
+            frases.append(frase)
+    return [f"Segundo o modelo, {f}, o que é mais comum nos domínios de phishing do treino." for f in frases[:maximo]]
+
+
+def razoes_phishing(bundle: dict, features: dict, url: str, prob: float, origem: str) -> list:
+    """TAR18 (REQ03) - Razões de um resultado de phishing: pelo menos MIN_RAZOES_PHISHING.
+
+    1. As regras de explain(), sobre o URL completo.
+    2. Os passos do modelo que mais aumentaram o risco (só quando foi o modelo a decidir).
+    3. Último recurso: a probabilidade estimada pelo modelo.
+    """
+    razoes = explain(url, features)
+    if origem == "modelo":
+        # Pelo menos 2 passos do modelo, ou os que faltarem para chegar ao mínimo.
+        razoes += razoes_modelo(bundle, features, url, maximo=max(2, MIN_RAZOES_PHISHING - 1 - len(razoes)))
+    if len(razoes) < MIN_RAZOES_PHISHING:
+        razoes.append(f"O modelo estimou uma probabilidade de phishing de {prob:.0%} a partir do nome do domínio.")
     return razoes
 
 
@@ -127,10 +262,14 @@ def predict(url: str, usar_lista: bool = True) -> dict:
     razoes_legitimo = explain_legitimo(url, features) if label == "legitimo" else []
     if origem == "lista_confianca":
         razoes_legitimo.insert(0, RAZAO_CONFIANCA)
+    if label == "phishing":
+        razoes = razoes_phishing(bundle, features, url, prob, origem)  # TAR18: pelo menos 3
+    else:
+        razoes = explain(url, features)
     return {
         "label": label,
         "prob": prob,
-        "razoes": explain(url, features),
+        "razoes": razoes,
         # Num resultado de phishing não mostramos sinais a favor (revisão do PR #28).
         "razoes_legitimo": razoes_legitimo,
         "origem": origem,
