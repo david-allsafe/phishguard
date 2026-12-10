@@ -135,12 +135,14 @@ Divisão 70/15/15 estratificada, semente 42 e pesos de classe equilibrados. A pr
   de teste (recall 0.43). Muitos destes domínios têm um aspeto normal e só se distinguem pelo
   conteúdo da página, que o projeto não analisa (REQ06).
 - As listas de TLDs e de palavras suspeitas foram definidas por nós e não são exaustivas.
-- **Razões nos resultados de phishing** (TAR18). Um resultado de phishing mostra sempre pelo menos 3
-  razões: primeiro as regras sobre o URL (incluindo encurtadores, domínios falsos no início do endereço
-  e marcas imitadas), depois até 2 passos da Árvore de Decisão que mais aumentaram o risco, marcados com
-  "Segundo o modelo", e, se ainda faltar, a probabilidade estimada. Os passos do modelo descrevem o que
-  era mais comum no phishing do treino, não uma prova sobre o site. A lista de encurtadores foi
-  definida por nós e não é exaustiva. Testes: `python -m pytest -q tests/test_tar18.py`.
+- **Razões nos resultados de phishing** (TAR18). Um resultado de phishing mostra pelo menos 3
+  razões sempre que há forma honesta de as dar: primeiro as regras sobre o URL (incluindo encurtadores,
+  domínios falsos no início do endereço e marcas imitadas), depois até 2 características da Árvore de Decisão que mais aumentaram o risco,
+  marcadas com "Segundo o modelo", e, se ainda faltar, a probabilidade estimada (com aviso de caso
+  duvidoso perto do limiar). Não se acrescentam frases vazias: os poucos casos com 2 razões estão
+  contados na EVD21. Os passos do modelo descrevem o que era mais comum no phishing do treino, não uma
+  prova sobre o site. A lista de encurtadores foi definida por nós e não é exaustiva. Testes:
+  `python -m pytest -q tests/test_tar18.py`.
 - **Lista de domínios de confiança** (`src/dominios_confianca.py`, TAR12). Como o modelo só vê o
   domínio registado, dava 35–44% de risco a sites oficiais muito conhecidos (ex.: `wikipedia.org`,
   `cgd.pt`). Para 51 domínios oficiais (Estado, bancos, CTT, operadoras, ISTEC e serviços
