@@ -7,7 +7,7 @@ Os URLs foram analisados só como texto: nenhum foi aberto nem resolvido (REQ06)
 
 ## O que mudou
 
-Um resultado de phishing passa a mostrar sempre pelo menos 3 razões, por esta ordem:
+Um resultado de phishing passa a mostrar pelo menos 3 razões sempre que há forma honesta de as dar, por esta ordem:
 
 1. **Regras sobre o URL** (`explain()`), com três regras novas:
    - encurtadores de endereços (ex.: `t.co`, `is.gd`);
@@ -111,7 +111,7 @@ porque o destino está escondido e o URL não é aberto (REQ06).
   dá um resultado "phishing" a 6 URLs, um por técnica, com um modelo sem árvore e a rede bloqueada
   (fixture `sem_rede`): só contam as regras e a probabilidade, por isso não depende do modelo.
   `test_tst05_razoes_com_qualquer_arvore` treina uma árvore de profundidade 12 no próprio teste.
-  Resultados: [preencher com o resultado no PC do autor, no main e com o ramo da TAR17].
+  Resultados na revisão (David Miranda, 10/12/2026): 162 passed no ramo; 167 passed com o ramo da TAR17 (PR #40) junto ao main.
 
 ## Limitações
 
@@ -122,3 +122,5 @@ porque o destino está escondido e o URL não é aberto (REQ06).
   `razoes_modelo()` devolve uma lista vazia e ficam só as regras e a probabilidade.
 - A lista de encurtadores e a lista de marcas não são exaustivas (ex.: `1inkedin` não é detetado
   como marca porque `linkedin` não está na lista de marcas).
+
+
