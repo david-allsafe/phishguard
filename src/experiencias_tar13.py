@@ -30,7 +30,7 @@ from sklearn.metrics import precision_recall_curve, roc_auc_score  # noqa: E402
 from sklearn.model_selection import train_test_split  # noqa: E402
 from sklearn.tree import DecisionTreeClassifier  # noqa: E402
 
-from src.features import FEATURE_NAMES, extract_features, split_domain  # noqa: E402
+from src.features import FEATURE_NAMES_V01 as FEATURE_NAMES, split_domain  # noqa: E402
 from src.predict import HASH_PATH, MODEL_PATH, _sha256, load_bundle  # noqa: E402
 from src.train import DEFAULT_DATA, EVID, SEED, best_threshold, load_dataset, metrics  # noqa: E402
 
@@ -92,7 +92,7 @@ def main() -> None:
 
     hash_modelo_antes = _sha256(MODEL_PATH)
     print(f"A carregar {args.data} ...")
-    X, y, info = load_dataset(args.data)
+    X, y, info = load_dataset(args.data, legacy=True)
     meta = dominios_alinhados(args.data)
     assert len(meta) == len(X), "Desalinhamento entre domínios e features"
     info["sha256"] = _sha256(args.data)

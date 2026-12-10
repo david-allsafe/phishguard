@@ -36,7 +36,10 @@ from sklearn.pipeline import make_pipeline  # noqa: E402
 from sklearn.preprocessing import StandardScaler  # noqa: E402
 from sklearn.tree import DecisionTreeClassifier  # noqa: E402
 
-from src.features import FEATURE_NAMES, extract_features, split_domain  # noqa: E402
+from src.features import (  # noqa: E402
+    FEATURE_NAMES, FEATURE_NAMES_V01, extract_features, extract_features_v01,
+    model_domain,
+)
 from src.predict import HASH_PATH, MODEL_PATH, _sha256  # noqa: E402
 
 SEED = 42
@@ -46,27 +49,30 @@ EVID = ROOT / "evidencias"
 DT_DEPTHS = [4, 6, 8, 10, 12, 16]
 
 
-def load_dataset(path: Path) -> tuple[pd.DataFrame, pd.Series, dict]:
+def prepare_dataset(path: Path) -> tuple[pd.DataFrame, dict]:
+    """Seleção de linhas partilhada pelas duas versões e pela evidência EVD19."""
     df = pd.read_csv(path, usecols=["URL", "label"], encoding="utf-8-sig")
     n_raw = len(df)
-    df = df.dropna().drop_duplicates(subset="URL")
+    df = df.dropna().drop_duplicates(subset="URL").copy()
     n_urls = len(df)
-    # Como o modelo só vê o domínio, URLs do mesmo domínio ficam com features iguais.
-    # Se o mesmo domínio aparecesse no treino e no teste, as métricas ficariam
-    # sobrestimadas (fuga de informação). Por isso, mantemos uma linha por domínio
-    # e removemos domínios com rótulos diferentes.
-    df["dominio"] = [".".join(p for p in split_domain(u)[1:] if p) for u in df["URL"]]
+    df["dominio"] = [model_domain(u) for u in df["URL"]]
     df = df[df["dominio"] != ""]
     n_labels = df.groupby("dominio")["label"].nunique()
     contraditorios = set(n_labels[n_labels > 1].index)
     df = df[~df["dominio"].isin(contraditorios)].drop_duplicates(subset="dominio").reset_index(drop=True)
-    # No PhiUSIIL, label 1 = legítimo e 0 = phishing. Aqui, 1 = phishing.
-    y = (1 - df["label"]).astype(int)
-    X = pd.DataFrame([extract_features(u) for u in df["URL"]], columns=FEATURE_NAMES)
     info = {"linhas_originais": n_raw, "urls_unicos": n_urls,
             "dominios_contraditorios_removidos": len(contraditorios),
             "dominios_unicos_usados": len(df),
-            "phishing": int(y.sum()), "legitimo": int((y == 0).sum())}
+            "phishing": int((df["label"] == 0).sum()), "legitimo": int((df["label"] == 1).sum())}
+    return df, info
+
+
+def load_dataset(path: Path, *, legacy: bool = False) -> tuple[pd.DataFrame, pd.Series, dict]:
+    df, info = prepare_dataset(path)
+    extractor, columns = (extract_features_v01, FEATURE_NAMES_V01) if legacy else (extract_features, FEATURE_NAMES)
+    # No PhiUSIIL, label 1 = legítimo e 0 = phishing. Aqui, 1 = phishing.
+    y = (1 - df["label"]).astype(int)
+    X = pd.DataFrame([extractor(u) for u in df["URL"]], columns=columns)
     return X, y, info
 
 

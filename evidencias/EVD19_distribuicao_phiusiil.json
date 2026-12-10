@@ -1,0 +1,81 @@
+{
+  "commit_anterior": "2e0c01f8e1da5ff953283e57681b2e13e77294ee",
+  "antes": {
+    "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "n": 190794,
+    "por_classe": {
+      "legitimo": {
+        "n": 131996,
+        "positivos": {
+          "has_hosting_subdomain": 0,
+          "hosting_subdomain_length": 0,
+          "hosting_subdomain_num_digits": 0,
+          "hosting_subdomain_has_suspicious_word": 0,
+          "has_idn": 0,
+          "mixed_script": 0,
+          "brand_edit_distance": 131988
+        },
+        "distancia_min": 0.0,
+        "distancia_max": 37.0
+      },
+      "phishing": {
+        "n": 58798,
+        "positivos": {
+          "has_hosting_subdomain": 15419,
+          "hosting_subdomain_length": 15419,
+          "hosting_subdomain_num_digits": 10529,
+          "hosting_subdomain_has_suspicious_word": 1192,
+          "has_idn": 111,
+          "mixed_script": 1,
+          "brand_edit_distance": 58630
+        },
+        "distancia_min": -1.0,
+        "distancia_max": 56.0
+      }
+    }
+  },
+  "depois": {
+    "sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+    "n": 175388,
+    "por_classe": {
+      "legitimo": {
+        "n": 131996,
+        "positivos": {
+          "has_hosting_subdomain": 0,
+          "hosting_subdomain_length": 0,
+          "hosting_subdomain_num_digits": 0,
+          "hosting_subdomain_has_suspicious_word": 0,
+          "has_idn": 0,
+          "mixed_script": 0,
+          "brand_edit_distance": 131988
+        },
+        "distancia_modelo_min": 0.0,
+        "distancia_modelo_max": 37.0,
+        "distancia_modelo_zero": 8
+      },
+      "phishing": {
+        "n": 43392,
+        "positivos": {
+          "has_hosting_subdomain": 13,
+          "hosting_subdomain_length": 13,
+          "hosting_subdomain_num_digits": 5,
+          "hosting_subdomain_has_suspicious_word": 3,
+          "has_idn": 110,
+          "mixed_script": 1,
+          "brand_edit_distance": 43225
+        },
+        "distancia_modelo_min": -1.0,
+        "distancia_modelo_max": 54.0,
+        "distancia_modelo_zero": 10
+      }
+    },
+    "selecao": {
+      "linhas_originais": 235795,
+      "urls_unicos": 235370,
+      "dominios_contraditorios_removidos": 120,
+      "dominios_unicos_usados": 175388,
+      "phishing": 43392,
+      "legitimo": 131996
+    }
+  }
+}

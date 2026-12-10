@@ -1,25 +1,23 @@
-"""TAR02 (P1) - Extração de features de um URL.
+"""TAR02/TAR16 (P1). Extração local de características do nome do servidor.
 
-extract_features(url) devolve as features usadas pelo modelo.
-Não acede à rede (REQ06). O treino e a app usam esta mesma função.
-
-Porque é que só usamos o domínio:
-No PhiUSIIL, os URLs legítimos são todos do tipo https://www.site.com, sem caminho.
-Quando treinámos com o URL completo, o modelo classificava como phishing qualquer
-URL com caminho (por exemplo, a Wikipedia). Por isso, o modelo só vê o domínio registado.
-O resto do URL (https, @, subdomínios) serve apenas para explicar o resultado,
-na função url_signals().
+O caminho só é lido por url_signals(), para as explicações (D02/EVD15).
+O esquema da v0.1 mantém a extração original para o modelo publicado.
 """
 
 import ipaddress
 import math
 from collections import Counter
+from typing import NamedTuple
 from urllib.parse import parse_qsl, urlsplit
 
+import idna
 import tldextract
+from fontTools.unicodedata import script
+from rapidfuzz.distance import Levenshtein
 
 # Usa a lista de sufixos incluída no tldextract, sem a descarregar da Internet (REQ06).
-_EXTRACT = tldextract.TLDExtract(suffix_list_urls=())
+_EXTRACT = tldextract.TLDExtract(suffix_list_urls=(), cache_dir=None)
+_IDNA_DOTS = str.maketrans("。．｡", "...")
 
 SUSPICIOUS_WORDS = (
     "login", "signin", "verify", "account", "update", "secure", "bank",
@@ -32,7 +30,19 @@ ABUSED_TLDS = {
     "site", "live", "icu", "buzz", "rest", "shop", "work", "support", "cyou", "sbs",
 }
 
-FEATURE_NAMES = [
+# Correspondência exata com o domínio registado, incluindo o sufixo público.
+HOSTING_PLATFORMS = frozenset({
+    "blogspot.com", "craftum.io", "firebaseapp.com", "github.io", "gitbook.io",
+    "godaddysites.com", "netlify.app", "pages.dev", "square.site", "vercel.app",
+    "wasmer.app", "web.app", "weebly.com", "wixsite.com", "workers.dev",
+})
+BRANDS = (
+    "amazon", "apple", "cgd", "ctt", "facebook", "google", "ledger", "mbway",
+    "microsoft", "millennium", "millenniumbcp", "netflix", "nexusmutual",
+    "novobanco", "paypal", "roblox", "trezor",
+)
+
+FEATURE_NAMES_V01 = [
     "has_ip",
     "domain_length",
     "domain_num_hyphens",
@@ -45,6 +55,16 @@ FEATURE_NAMES = [
     "tld_num_labels",
     "tld_abused",
 ]
+TAR16_SIGNAL_NAMES = [
+    "has_hosting_subdomain",
+    "hosting_subdomain_length",
+    "hosting_subdomain_num_digits",
+    "hosting_subdomain_has_suspicious_word",
+    "has_idn",
+    "mixed_script",
+    "brand_edit_distance",
+]
+FEATURE_NAMES = FEATURE_NAMES_V01 + ["brand_edit_distance"]
 
 
 def _host(url: str) -> str:
@@ -69,9 +89,7 @@ def _entropy(s: str) -> float:
     return -sum(c / n * math.log2(c / n) for c in Counter(s).values())
 
 
-def split_domain(url: str) -> tuple[str, str, str]:
-    """Devolve (subdomínio, domínio, sufixo) sem aceder à rede."""
-    host = _host(url)
+def _split_host(host: str) -> tuple[str, str, str]:
     if not host:
         return "", "", ""
     if _is_ip(host):
@@ -80,10 +98,19 @@ def split_domain(url: str) -> tuple[str, str, str]:
     return ext.subdomain, ext.domain, ext.suffix
 
 
-def extract_features(url: str) -> dict:
+def split_domain(url: str) -> tuple[str, str, str]:
+    """Separação original da v0.1, também usada pela lista de confiança."""
+    return _split_host(_host(url))
+
+
+def extract_features_v01(url: str) -> dict:
+    """Reproduz as 11 colunas e o tratamento de Unicode do modelo publicado."""
     host = _host(url)
-    is_ip = bool(host) and _is_ip(host)
-    _, domain, suffix = split_domain(url)
+    _, domain, suffix = _split_host(host)
+    return _domain_features(domain, suffix, _is_ip(host))
+
+
+def _domain_features(domain: str, suffix: str, is_ip: bool) -> dict:
     letters = [c for c in domain if c.isalpha()]
     n_digits = sum(c.isdigit() for c in domain)
     last_tld = suffix.rsplit(".", 1)[-1] if suffix else ""
@@ -102,6 +129,92 @@ def extract_features(url: str) -> dict:
     }
 
 
+def _ascii_label(label: str) -> str:
+    if label.isascii():
+        return label
+    try:
+        return idna.encode(label, uts46=True).decode("ascii")
+    except idna.IDNAError:
+        return label  # Conserva o texto se não for um rótulo IDNA válido.
+
+
+def _unicode_label(label: str) -> str:
+    if label.startswith("xn--"):
+        try:
+            return idna.decode(label)
+        except idna.IDNAError:
+            pass
+    return label
+
+
+class _ModelHost(NamedTuple):
+    domain: str
+    suffix: str
+    hosted: str
+    is_ip: bool
+
+
+def _model_host(url: str) -> _ModelHost:
+    host = _host(url).translate(_IDNA_DOTS).rstrip(".")
+    if _is_ip(host):
+        return _ModelHost(str(ipaddress.ip_address(host)), "", "", True)
+    ascii_host = ".".join(_ascii_label(label) for label in host.split("."))
+    sub, domain, suffix = _split_host(ascii_host)
+    hosted = ""
+    if f"{domain}.{suffix}" in HOSTING_PLATFORMS:
+        hosted = sub.removeprefix("www.") if sub != "www" else ""
+    return _ModelHost(domain, suffix, hosted, False)
+
+
+def model_domain(url: str) -> str:
+    """Agrupamento pelo domínio registado, igual ao usado na v0.1."""
+    return ".".join(part for part in split_domain(url)[1:] if part)
+
+
+def _mixed_script(label: str) -> bool:
+    scripts = {script(c) for c in label if c.isalpha()}
+    return len(scripts - {"Zyyy", "Zinh", "Zzzz"}) > 1
+
+
+def _brand_distance(names: list[str]) -> float:
+    return float(min((Levenshtein.distance(name, brand) for name in names for brand in BRANDS),
+                     default=-1))
+
+
+def extract_features(url: str) -> dict:
+    """As 11 colunas originais e a distância à marca no domínio registado.
+
+    O nome do cliente alojado e a normalização IDNA são usados nas explicações.
+    As contagens de caracteres mantêm a representação da v0.1.
+    """
+    features = extract_features_v01(url)
+    _, domain, _ = split_domain(url)
+    names = [domain.casefold()] if domain and not _is_ip(domain) else []
+    features["brand_edit_distance"] = _brand_distance(names)
+    return features
+
+
+def _domain_signals(url: str) -> dict:
+    """Sinais descritivos de alojamento e IDN, calculados sem acesso à rede."""
+    domain, suffix, hosted, is_ip = _model_host(url)
+    labels = ".".join((hosted, domain, suffix)).split(".")
+    idn_labels = [_unicode_label(p) for p in labels if p.startswith("xn--") and not is_ip]
+    valid_idns = [label for label in idn_labels if not label.isascii()]
+
+    # Nos serviços partilhados, compara-se o nome escolhido pelo utilizador.
+    candidates = hosted.split(".") if hosted else [domain]
+    names = [_unicode_label(p).casefold() for p in candidates if p and not is_ip]
+    return {
+        "has_hosting_subdomain": float(bool(hosted)),
+        "hosting_subdomain_length": float(len(hosted)),
+        "hosting_subdomain_num_digits": float(sum(c.isdigit() for c in hosted)),
+        "hosting_subdomain_has_suspicious_word": float(any(w in hosted for w in SUSPICIOUS_WORDS)),
+        "has_idn": float(bool(valid_idns)),
+        "mixed_script": float(any(_mixed_script(label) for label in valid_idns)),
+        "brand_edit_distance": _brand_distance(names),
+    }
+
+
 def url_signals(url: str) -> dict:
     """Sinais do URL completo, para explicar o resultado (não entram no modelo)."""
     url = url.strip()
@@ -113,6 +226,7 @@ def url_signals(url: str) -> dict:
     sub_labels = [s for s in sub.split(".") if s and s != "www"]
     lower = url.lower()
     return {
+        **_domain_signals(url),
         "has_ip": _is_ip(_host(url)) if _host(url) else False,
         "has_at": "@" in parts.netloc,
         "has_https": parts.scheme.lower() == "https",
