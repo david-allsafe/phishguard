@@ -35,6 +35,7 @@ Em Ubuntu/Debian, o comando é `python3` e o `venv` precisa de um pacote do sist
 
 ```bash
 python -m src.train                          # treina e gera models/ e evidencias/ (precisa do dataset em data/)
+python -m src.evidencia_tar17                # TST03 na v1.0 e EVD20 (não treina; precisa do dataset)
 python -m src.app "https://exemplo.com/login" # CLI
 python -m src.app --lote urls.txt --saida resultados.csv # CLI em lote (até 1 MB e 1000 URLs)
 streamlit run src/web.py                     # interface web em http://localhost:8501
@@ -44,6 +45,9 @@ pytest -v                                    # testes
 O modelo treinado (`models/phishguard.joblib`) está versionado. O formato joblib pode executar
 código ao ser carregado, por isso o `predict.py` compara primeiro o SHA-256 do ficheiro com o valor
 em `models/phishguard.joblib.sha256`. Um modelo alterado é rejeitado.
+
+Modelo publicado: **v1.0** (TAR17), Árvore de Decisão com 12 colunas, SHA-256
+`d0f5a2d62df71ebae1004551488989e3805eff8a067105859fc9c9d25c9069c0`.
 
 ### Versão online
 
@@ -61,7 +65,7 @@ docker run --rm -p 8501:8501 phishguard
 
 ## Características do modelo
 
-O modelo publicado da v0.1 recebe 11 valores, pela seguinte ordem:
+O modelo da v0.1 recebia 11 valores, pela seguinte ordem:
 
 1. `has_ip` indica um endereço IP.
 2. `domain_length` mede o comprimento do nome de domínio, sem o sufixo.
@@ -75,7 +79,7 @@ O modelo publicado da v0.1 recebe 11 valores, pela seguinte ordem:
 10. `tld_num_labels` conta as partes desse sufixo.
 11. `tld_abused` assinala terminações da lista de TLDs frequentemente abusados.
 
-Após a revisão do PR #38, a TAR16 prepara **uma coluna adicional para o modelo**,
+Após a revisão do PR #38, a TAR16 preparou **uma coluna adicional para o modelo**, usada pela v1.0,
 `brand_edit_distance`, calculada apenas sobre o nome do domínio registado, sem sufixo.
 A distância de Levenshtein conta inserções, remoções e substituições até à marca mais
 próxima da lista `BRANDS`. Uma distância zero também ocorre num domínio oficial.
@@ -84,8 +88,9 @@ O valor −1 corresponde a um IP ou à ausência de nome.
 O esquema contém 12 colunas. As 11 primeiras usam exatamente os valores da v0.1.
 A seleção das linhas e o agrupamento pelo domínio registado também seguem a v0.1.
 O parâmetro `legacy=True` de `load_dataset` permite construir as 11 colunas antigas
-sobre as mesmas linhas. A TAR17 deve usar os mesmos índices de divisão para comparar
-as duas versões e repetir a avaliação externa.
+sobre as mesmas linhas. A TAR17 usou a mesma divisão para comparar as duas versões
+([EVD20](evidencias/EVD20_comparacao_v0.1_v1.0.md)). A avaliação externa (EVD05) ainda não foi
+repetida com a v1.0, porque precisa do ficheiro privado do OpenPhish (`data/externo/fontes.md`).
 
 Os seis sinais seguintes são fornecidos por `url_signals` e usados nas explicações.
 
@@ -110,6 +115,23 @@ as contagens por classe que motivaram esta alteração. O relatório do `pip-aud
 em [EVD19_pip_audit.json](evidencias/EVD19_pip_audit.json).
 Para repetir os testes específicos, executar `python -m pytest -q tests/test_tar16.py`.
 
+## Resultados da v1.0 (conjunto de teste, 26 309 domínios)
+
+| Modelo | Accuracy | Precision | Recall | F1 | ROC AUC |
+|---|---|---|---|---|---|
+| Referência (classe maioritária) | 0.753 | 0.000 | 0.000 | 0.000 | 0.500 |
+| Regressão Logística (limiar 0.46) | 0.751 | 0.496 | 0.452 | 0.473 | 0.686 |
+| **Árvore de Decisão** (prof. 12, limiar 0.47) | 0.754 | 0.504 | 0.481 | 0.492 | 0.711 |
+
+Mesma divisão, semente e pesos da v0.1, com as 12 colunas. Na validação, a profundidade, o limiar e o
+modelo foram escolhidos com o critério da D05: o limiar com maior recall entre os que têm precisão ≥ 50%.
+**A D05 (recall ≥ 90% com precisão ≥ 50%) não é cumprida**: o recall fica em 0.481. Com o limiar que
+chega a 90% de recall na validação, a precisão no teste cai para 0.269. A subida do recall face à v0.1
+(+0.053) vem sobretudo da nova regra de limiar e custa precisão (de 0.590 para 0.504). A coluna
+`brand_edit_distance` acrescenta pouco. A comparação completa, a revisão da D01 e da D04 e o TST03 estão na
+[EVD20](evidencias/EVD20_comparacao_v0.1_v1.0.md). Valores completos em
+`evidencias/EVD03_resultados_treino.json` e `evidencias/EVD03_matriz_confusao.png`.
+
 ## Resultados da v0.1 (conjunto de teste, 26 309 domínios)
 
 | Modelo | Accuracy | Precision | Recall | F1 | ROC AUC |
@@ -119,8 +141,8 @@ Para repetir os testes específicos, executar `python -m pytest -q tests/test_ta
 | **Árvore de Decisão** (prof. 10, limiar 0.51) | 0.785 | 0.590 | 0.428 | 0.496 | 0.708 |
 
 Divisão 70/15/15 estratificada, semente 42 e pesos de classe equilibrados. A profundidade da
-árvore e os limiares foram escolhidos no conjunto de validação. Os valores completos estão em
-`evidencias/EVD03_resultados_treino.json` e `evidencias/EVD03_matriz_confusao.png`.
+árvore e os limiares foram escolhidos no conjunto de validação (limiar com o F1 máximo). Os valores
+completos estão em `evidencias/EVD03_resultados_treino_v0.1.json` e `evidencias/EVD03_matriz_confusao_v0.1.png`.
 
 ## Limitações
 
@@ -131,8 +153,8 @@ Divisão 70/15/15 estratificada, semente 42 e pesos de classe equilibrados. A pr
   características do **domínio registado**. Os restantes sinais (HTTPS, `@`, subdomínios, palavras
   suspeitas) são mostrados como razões e não entram na decisão. Os testes `test_sanidade_*`
   confirmam este comportamento com URLs que não pertencem ao dataset.
-- Usando apenas o domínio, o modelo não deteta cerca de 57% dos domínios de phishing do conjunto
-  de teste (recall 0.43). Muitos destes domínios têm um aspeto normal e só se distinguem pelo
+- Usando apenas o domínio, o modelo não deteta cerca de 52% dos domínios de phishing do conjunto
+  de teste (recall 0.48 na v1.0; 0.43 na v0.1). Muitos destes domínios têm um aspeto normal e só se distinguem pelo
   conteúdo da página, que o projeto não analisa (REQ06).
 - As listas de TLDs e de palavras suspeitas foram definidas por nós e não são exaustivas.
 - **Lista de domínios de confiança** (`src/dominios_confianca.py`, TAR12). Como o modelo só vê o
