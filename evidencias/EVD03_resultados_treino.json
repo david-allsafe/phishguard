@@ -1,5 +1,6 @@
 {
-  "data_treino": "2026-11-25T15:55:20+00:00",
+  "versao": "v1.0",
+  "data_treino": "2026-12-10T16:47:14+00:00",
   "semente": 42,
   "sklearn": "1.9.1",
   "dataset": {
@@ -25,29 +26,87 @@
     "domain_has_suspicious_word",
     "tld_length",
     "tld_num_labels",
-    "tld_abused"
+    "tld_abused",
+    "brand_edit_distance"
   ],
-  "arvore_f1_validacao_por_profundidade": {
-    "4": 0.4543,
-    "6": 0.4898,
-    "8": 0.4996,
-    "10": 0.4997,
-    "12": 0.4939,
-    "16": 0.4895
+  "criterio_d05": {
+    "recall_min": 0.9,
+    "precisao_min": 0.5
   },
-  "arvore_profundidade_escolhida": 10,
+  "regra_limiar": "Na validação, o limiar com maior recall entre os que têm precisão >= 50% (D05). Se algum limiar cumprir a D05, esta regra escolhe-o.",
+  "arvore_validacao_por_profundidade": {
+    "4": {
+      "limiar": 0.5603,
+      "recall": 0.3856,
+      "precisao": 0.5527,
+      "f1": 0.4543,
+      "cumpre_d05": false
+    },
+    "6": {
+      "limiar": 0.4359,
+      "recall": 0.4515,
+      "precisao": 0.5336,
+      "f1": 0.4891,
+      "cumpre_d05": false
+    },
+    "8": {
+      "limiar": 0.432,
+      "recall": 0.4637,
+      "precisao": 0.5326,
+      "f1": 0.4957,
+      "cumpre_d05": false
+    },
+    "10": {
+      "limiar": 0.4441,
+      "recall": 0.4552,
+      "precisao": 0.5444,
+      "f1": 0.4958,
+      "cumpre_d05": false
+    },
+    "12": {
+      "limiar": 0.465,
+      "recall": 0.479,
+      "precisao": 0.5077,
+      "f1": 0.4929,
+      "cumpre_d05": false
+    },
+    "16": {
+      "limiar": 0.4572,
+      "recall": 0.4687,
+      "precisao": 0.5065,
+      "f1": 0.4869,
+      "cumpre_d05": false
+    }
+  },
+  "arvore_profundidade_escolhida": 12,
+  "validacao": {
+    "regressao_logistica": {
+      "limiar": 0.4622,
+      "recall": 0.4554,
+      "precisao": 0.5001,
+      "f1": 0.4767,
+      "cumpre_d05": false
+    },
+    "arvore_decisao": {
+      "limiar": 0.465,
+      "recall": 0.479,
+      "precisao": 0.5077,
+      "f1": 0.4929,
+      "cumpre_d05": false
+    }
+  },
   "f1_validacao": {
-    "regressao_logistica": 0.483,
-    "arvore_decisao": 0.5
+    "regressao_logistica": 0.4767,
+    "arvore_decisao": 0.4929
   },
   "limiar_escolhido_validacao": {
-    "regressao_logistica": 0.4703,
-    "arvore_decisao": 0.5146
+    "regressao_logistica": 0.4622,
+    "arvore_decisao": 0.465
   },
   "modelo_escolhido": "arvore_decisao",
   "tempo_treino_s": {
-    "regressao_logistica": 0.11,
-    "arvore_decisao": 0.17
+    "regressao_logistica": 0.13,
+    "arvore_decisao": 0.18
   },
   "teste": {
     "baseline_classe_maioritaria": {
@@ -62,26 +121,72 @@
       "tp": 0
     },
     "regressao_logistica": {
-      "accuracy": 0.7627,
-      "precision": 0.5244,
-      "recall": 0.4391,
-      "f1": 0.478,
-      "roc_auc": 0.6856,
-      "tn": 17208,
-      "fp": 2592,
-      "fn": 3651,
-      "tp": 2858
+      "accuracy": 0.7506,
+      "precision": 0.4956,
+      "recall": 0.452,
+      "f1": 0.4728,
+      "roc_auc": 0.6855,
+      "tn": 16806,
+      "fp": 2994,
+      "fn": 3567,
+      "tp": 2942
     },
     "arvore_decisao": {
-      "accuracy": 0.7849,
-      "precision": 0.5902,
-      "recall": 0.4279,
-      "f1": 0.4961,
-      "roc_auc": 0.7079,
-      "tn": 17866,
-      "fp": 1934,
-      "fn": 3724,
-      "tp": 2785
+      "accuracy": 0.7544,
+      "precision": 0.5039,
+      "recall": 0.4807,
+      "f1": 0.492,
+      "roc_auc": 0.7114,
+      "tn": 16719,
+      "fp": 3081,
+      "fn": 3380,
+      "tp": 3129
+    }
+  },
+  "d05": {
+    "cumprida_validacao": false,
+    "cumprida_teste": false,
+    "ponto_recall_90": {
+      "regressao_logistica": {
+        "validacao": {
+          "limiar": 0.3877,
+          "recall": 0.9001,
+          "precisao": 0.2689,
+          "f1": 0.4141,
+          "cumpre_d05": false
+        },
+        "teste": {
+          "accuracy": 0.372,
+          "precision": 0.2694,
+          "recall": 0.8989,
+          "f1": 0.4146,
+          "roc_auc": 0.6855,
+          "tn": 3935,
+          "fp": 15865,
+          "fn": 658,
+          "tp": 5851
+        }
+      },
+      "arvore_decisao": {
+        "validacao": {
+          "limiar": 0.3796,
+          "recall": 0.9315,
+          "precisao": 0.2671,
+          "f1": 0.4152,
+          "cumpre_d05": false
+        },
+        "teste": {
+          "accuracy": 0.3521,
+          "precision": 0.2686,
+          "recall": 0.9398,
+          "f1": 0.4178,
+          "roc_auc": 0.7114,
+          "tn": 3147,
+          "fp": 16653,
+          "fn": 392,
+          "tp": 6117
+        }
+      }
     }
   }
 }

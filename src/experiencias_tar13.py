@@ -31,13 +31,14 @@ from sklearn.model_selection import train_test_split  # noqa: E402
 from sklearn.tree import DecisionTreeClassifier  # noqa: E402
 
 from src.features import FEATURE_NAMES_V01 as FEATURE_NAMES, split_domain  # noqa: E402
-from src.predict import HASH_PATH, MODEL_PATH, _sha256, load_bundle  # noqa: E402
+from src.predict import HASH_PATH, MODEL_PATH, _sha256  # noqa: E402
 from src.train import DEFAULT_DATA, EVID, SEED, best_threshold, load_dataset, metrics  # noqa: E402
 
 DEPTHS = [4, 6, 8, 10, 12, 14, 16, 20, None]
 MIN_LEAF = [1, 5, 20, 50]
 RECALL_ALVO = 0.90  # critério do TST03 / REQ02
-V01 = {"recall": 0.4279, "f1": 0.4961}  # valores do EVD03
+V01 = {"recall": 0.4279, "f1": 0.4961}  # valores do EVD03 da v0.1
+V01_JSON = EVID / "EVD03_resultados_treino_v0.1.json"  # o modelo publicado passou a ser a v1.0 (TAR17)
 
 
 # ---------------------------------------------------------------- auxiliares
@@ -105,11 +106,15 @@ def main() -> None:
     X_val, y_val = X.iloc[i_val], y.iloc[i_val]
     X_te, y_te = X.iloc[i_te], y.iloc[i_te]
 
-    # 0) Reproduzir a v0.1 com o modelo guardado (verificado por SHA-256) - não é retreinado.
-    bundle = load_bundle()
-    v01, thr_v01 = bundle["model"], bundle["threshold"]
+    # 0) Reconstruir a v0.1 (11 colunas, prof. e limiar do EVD03 da v0.1). Desde a TAR17, o modelo
+    #    publicado é a v1.0, por isso a v0.1 é treinada de novo e comparada com o EVD03 da v0.1.
+    evd03_v01 = json.loads(V01_JSON.read_text(encoding="utf-8"))
+    d_v01 = (evd03_v01["arvore_profundidade_escolhida"], 5)
+    thr_v01 = evd03_v01["limiar_escolhido_validacao"]["arvore_decisao"]
+    v01 = arvore(*d_v01).fit(X_tr, y_tr)
     v01_teste = metrics(v01, X_te, y_te, thr_v01)
-    print("v0.1 (modelo guardado) no teste:", v01_teste)
+    assert v01_teste == evd03_v01["teste"]["arvore_decisao"], "A v0.1 reconstruída não reproduz o EVD03"
+    print("v0.1 (reconstruída) no teste:", v01_teste)
 
     # 1) Grelha de profundidades x folha mínima, avaliada SÓ na validação.
     grelha = []
@@ -151,10 +156,8 @@ def main() -> None:
                             "limiar_recall90": limiar_para_recall(pv, y_val, RECALL_ALVO)[0]}
 
     # 3) Configurações finais: limiar e hiperparâmetros fixados na validação -> medir no TESTE.
-    d_v01 = (bundle["resultados"]["arvore_profundidade_escolhida"], 5)
-    m_v01_retreino = modelos[d_v01]
-    assert np.allclose(m_v01_retreino.predict_proba(X_te)[:, 1], v01.predict_proba(X_te)[:, 1]), \
-        "O retreino da v0.1 não coincide com o modelo guardado"
+    assert np.allclose(modelos[d_v01].predict_proba(X_te)[:, 1], v01.predict_proba(X_te)[:, 1]), \
+        "O retreino da v0.1 na grelha não coincide com a v0.1 reconstruída"
     pv_v01 = v01.predict_proba(X_val)[:, 1]
     configs = [
         ("A. v0.1 (AD prof. 10, limiar F1)", v01, thr_v01),
