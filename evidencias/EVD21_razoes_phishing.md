@@ -10,7 +10,7 @@ Um resultado de phishing passa a mostrar sempre pelo menos 3 razões, por esta o
 
 1. **Regras sobre o URL** (`explain()`), com três regras novas:
    - encurtadores de endereços (ex.: `t.co`, `is.gd`);
-   - domínio falso no início do endereço (ex.: `ctt.pt.encomenda-pendente.com`);
+   - domínio falso no início do endereço (ex.: `ctt.pt.encomenda-pendente[.]com`);
    - marcas imitadas, com números no lugar de letras (`paypa1`) ou com 1 a 2 letras
      diferentes (`rnicrosoft`), usando a lista de marcas da TAR16.
 2. **Passos do modelo** (`razoes_modelo()`): até 2 passos da Árvore de Decisão que mais
@@ -24,7 +24,7 @@ Os resultados legítimos não mudam: não recebem razões do modelo.
 Print: `EVD21_cli.png`.
 
 ```
-> python -m src.app "https://www.paypa1.com/signin"
+> python -m src.app "hxxps://www.paypa1[.]com/signin"
 Resultado:     PHISHING
 Probabilidade: 78%
 Sinais de risco:
@@ -41,18 +41,18 @@ Sinais de risco:
   - Segundo o modelo, o nome do domínio é muito curto (1 carácter), o que é mais comum nos domínios de phishing do treino.
   - Segundo o modelo, o nome do domínio tem pouca variedade de caracteres, o que é mais comum nos domínios de phishing do treino.
 
-> python -m src.app "https://ctt.pt.encomenda-pendente.com/pagar"
+> python -m src.app "hxxps://ctt.pt.encomenda-pendente[.]com/pagar"
 Resultado:     PHISHING
 Probabilidade: 56%
 Sinais de risco:
   - Tem 2 subdomínios.
   - O domínio tem hífens (ex.: marca-segurança).
-  - O início do endereço imita outro site (ctt.pt), mas o domínio verdadeiro é encomenda-pendente.com.
+  - O início do endereço imita outro site (ctt.pt), mas o domínio verdadeiro é encomenda-pendente[.]com.
 ```
 
 ## Exemplo na interface web
 
-Print: `EVD21_web.png` (app local, `http://localhost:8501`). Com `https://www.paypa1.com/signin`,
+Print: `EVD21_web.png` (app local, `http://localhost:8501`). Com `hxxps://www.paypa1[.]com/signin`,
 a app mostra "Provável phishing", risco de 78%, e as mesmas 4 razões da CLI em "Sinais de risco".
 
 ## Antes e depois no conjunto externo da TAR11
@@ -68,7 +68,7 @@ Resultados de phishing em `data/externo/adversariais.txt` e `data/externo/legiti
 | 3 ou mais | 18 | 34 |
 
 Depois da alteração: 18 resultados com 3 razões, 10 com 4, 3 com 5 e 3 com 6. A probabilidade
-(último recurso) foi usada em 4 casos: `1inkedin.com`, `cgd-pt.com`, `is.gd` e `cp.pt`.
+(último recurso) foi usada em 4 casos: `1inkedin[.]com`, `cgd-pt[.]com`, `is.gd` e `cp.pt`.
 As regras novas não apareceram em nenhum dos 61 URLs legítimos.
 
 ## Verificação
