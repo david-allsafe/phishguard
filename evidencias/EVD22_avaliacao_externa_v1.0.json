@@ -1,0 +1,2059 @@
+{
+  "data": "2026-12-11T22:33:20+00:00",
+  "sklearn": "1.9.1",
+  "v0.1": {
+    "limiar": 0.5146,
+    "profundidade": 10
+  },
+  "v1.0": {
+    "limiar": 0.465,
+    "sha256": "d0f5a2d62df71ebae1004551488989e3805eff8a067105859fc9c9d25c9069c0"
+  },
+  "d05": {
+    "recall": 0.9,
+    "precisao": 0.5
+  },
+  "ficheiros": [
+    {
+      "nome": "legitimos.txt",
+      "classe": "legítimo",
+      "urls": 61,
+      "sha256": "1129ec80b1f8cbb867b379ca9c37f96e5bc698559afaf9c2ab8904e6f8fb4486"
+    },
+    {
+      "nome": "adversariais.txt",
+      "classe": "phishing",
+      "urls": 44,
+      "sha256": "899843de811591cde5e1550ceaa26f6a75095762fb63516a50a53a8255b3c3b1"
+    },
+    {
+      "nome": "phishing_openphish.txt",
+      "classe": "phishing",
+      "urls": 78,
+      "sha256": "99e4a751f343a1c8fa38e67441cf27ea39831ce10d66a3e97fd2e87a65f3c5a9"
+    },
+    {
+      "nome": "phishing_openphish_2026-12-11.txt",
+      "classe": "phishing",
+      "urls": 80,
+      "sha256": "c5dd547f793bf4f3f1ad187226296ab7b34075494eb3e56ffe6d49f7b361a39b"
+    }
+  ],
+  "sobreposicao_feeds": {
+    "urls_repetidos": 0,
+    "dominios_novo": 22,
+    "dominios_repetidos": 7
+  },
+  "conjuntos": {
+    "A": {
+      "efeito_limiar": {
+        "limiar_v1.0": {
+          "limiar": 0.465,
+          "vp": 66,
+          "fp": 11,
+          "phishing": 122
+        },
+        "limiar_v0.1": {
+          "limiar": 0.5146,
+          "vp": 38,
+          "fp": 2,
+          "phishing": 122
+        },
+        "folhas_entre_limiares": [
+          {
+            "folha": 124,
+            "prob": 0.473,
+            "phishing": 23,
+            "legitimos": 7,
+            "dominios": [
+              "blogspot[.]com",
+              "dropbox[.]com",
+              "netflix[.]com",
+              "netlify[.]app",
+              "nytimes[.]com",
+              "spotify[.]com",
+              "tinyurl[.]com",
+              "whatsapp[.]com",
+              "workers[.]dev"
+            ]
+          },
+          {
+            "folha": 89,
+            "prob": 0.492,
+            "phishing": 2,
+            "legitimos": 1,
+            "dominios": [
+              "gооgle[.]com",
+              "python[.]org",
+              "pаypal[.]com"
+            ]
+          },
+          {
+            "folha": 570,
+            "prob": 0.487,
+            "phishing": 3,
+            "legitimos": 0,
+            "dominios": [
+              "acesso-seguro[.]net",
+              "netcaixa-acesso[.]com",
+              "paypal-resolucao[.]com"
+            ]
+          },
+          {
+            "folha": 22,
+            "prob": 0.497,
+            "phishing": 0,
+            "legitimos": 1,
+            "dominios": [
+              "ctt[.]pt"
+            ]
+          }
+        ]
+      },
+      "n_urls": 183,
+      "modelos": {
+        "v0.1": {
+          "so_modelo": {
+            "n": 183,
+            "precisao": 0.9535,
+            "recall": 0.3361,
+            "f1": 0.497,
+            "exatidao": 0.5464,
+            "matriz_confusao": [
+              [
+                59,
+                2
+              ],
+              [
+                81,
+                41
+              ]
+            ]
+          },
+          "modelo_lista": {
+            "n": 183,
+            "precisao": 0.9762,
+            "recall": 0.3361,
+            "f1": 0.5,
+            "exatidao": 0.5519,
+            "matriz_confusao": [
+              [
+                60,
+                1
+              ],
+              [
+                81,
+                41
+              ]
+            ],
+            "decididos_pela_lista": 45
+          },
+          "invalidos": 0,
+          "grupos": {
+            "geral": {
+              "classe": 0,
+              "n": 45,
+              "acertos": 45
+            },
+            "portugal": {
+              "classe": 0,
+              "n": 16,
+              "acertos": 14
+            },
+            "homoglifos": {
+              "classe": 1,
+              "n": 10,
+              "acertos": 7
+            },
+            "punycode": {
+              "classe": 1,
+              "n": 6,
+              "acertos": 6
+            },
+            "idn_unicode": {
+              "classe": 1,
+              "n": 6,
+              "acertos": 1
+            },
+            "encurtadores": {
+              "classe": 1,
+              "n": 6,
+              "acertos": 3
+            },
+            "arroba": {
+              "classe": 1,
+              "n": 6,
+              "acertos": 6
+            },
+            "subdominios_enganadores": {
+              "classe": 1,
+              "n": 10,
+              "acertos": 10
+            },
+            "feed: domínio próprio": {
+              "classe": 1,
+              "n": 15,
+              "acertos": 7
+            },
+            "feed: plataforma de alojamento": {
+              "classe": 1,
+              "n": 63,
+              "acertos": 1
+            }
+          },
+          "fora_phiusiil_so_modelo": {
+            "n": 99,
+            "precisao": 0.9487,
+            "recall": 0.6727,
+            "f1": 0.7872,
+            "exatidao": 0.798,
+            "matriz_confusao": [
+              [
+                42,
+                2
+              ],
+              [
+                18,
+                37
+              ]
+            ]
+          },
+          "fora_phiusiil_modelo_lista": {
+            "n": 99,
+            "precisao": 0.9737,
+            "recall": 0.6727,
+            "f1": 0.7957,
+            "exatidao": 0.8081,
+            "matriz_confusao": [
+              [
+                43,
+                1
+              ],
+              [
+                18,
+                37
+              ]
+            ]
+          },
+          "d05_fora_phiusiil": {
+            "so_modelo": {
+              "recall": 0.6727,
+              "precisao": 0.9487,
+              "cumpre": false
+            },
+            "modelo_lista": {
+              "recall": 0.6727,
+              "precisao": 0.9737,
+              "cumpre": false
+            }
+          }
+        },
+        "v1.0": {
+          "so_modelo": {
+            "n": 183,
+            "precisao": 0.8571,
+            "recall": 0.541,
+            "f1": 0.6633,
+            "exatidao": 0.6339,
+            "matriz_confusao": [
+              [
+                50,
+                11
+              ],
+              [
+                56,
+                66
+              ]
+            ]
+          },
+          "modelo_lista": {
+            "n": 183,
+            "precisao": 0.9565,
+            "recall": 0.541,
+            "f1": 0.6911,
+            "exatidao": 0.6776,
+            "matriz_confusao": [
+              [
+                58,
+                3
+              ],
+              [
+                56,
+                66
+              ]
+            ],
+            "decididos_pela_lista": 45
+          },
+          "invalidos": 0,
+          "grupos": {
+            "geral": {
+              "classe": 0,
+              "n": 45,
+              "acertos": 37
+            },
+            "portugal": {
+              "classe": 0,
+              "n": 16,
+              "acertos": 13
+            },
+            "homoglifos": {
+              "classe": 1,
+              "n": 10,
+              "acertos": 7
+            },
+            "punycode": {
+              "classe": 1,
+              "n": 6,
+              "acertos": 5
+            },
+            "idn_unicode": {
+              "classe": 1,
+              "n": 6,
+              "acertos": 3
+            },
+            "encurtadores": {
+              "classe": 1,
+              "n": 6,
+              "acertos": 4
+            },
+            "arroba": {
+              "classe": 1,
+              "n": 6,
+              "acertos": 6
+            },
+            "subdominios_enganadores": {
+              "classe": 1,
+              "n": 10,
+              "acertos": 10
+            },
+            "feed: domínio próprio": {
+              "classe": 1,
+              "n": 15,
+              "acertos": 7
+            },
+            "feed: plataforma de alojamento": {
+              "classe": 1,
+              "n": 63,
+              "acertos": 24
+            }
+          },
+          "fora_phiusiil_so_modelo": {
+            "n": 99,
+            "precisao": 0.8125,
+            "recall": 0.7091,
+            "f1": 0.7573,
+            "exatidao": 0.7475,
+            "matriz_confusao": [
+              [
+                35,
+                9
+              ],
+              [
+                16,
+                39
+              ]
+            ]
+          },
+          "fora_phiusiil_modelo_lista": {
+            "n": 99,
+            "precisao": 0.9512,
+            "recall": 0.7091,
+            "f1": 0.8125,
+            "exatidao": 0.8182,
+            "matriz_confusao": [
+              [
+                42,
+                2
+              ],
+              [
+                16,
+                39
+              ]
+            ]
+          },
+          "d05_fora_phiusiil": {
+            "so_modelo": {
+              "recall": 0.7091,
+              "precisao": 0.8125,
+              "cumpre": false
+            },
+            "modelo_lista": {
+              "recall": 0.7091,
+              "precisao": 0.9512,
+              "cumpre": false
+            }
+          }
+        }
+      },
+      "plataformas": [
+        {
+          "dominio": "pages.dev",
+          "n": 25,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.3737
+        },
+        {
+          "dominio": "blogspot.com",
+          "n": 16,
+          "v0.1": 0,
+          "v1.0": 16,
+          "prob_v1.0": 0.4734
+        },
+        {
+          "dominio": "vercel.app",
+          "n": 6,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.4245
+        },
+        {
+          "dominio": "gitbook.io",
+          "n": 4,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.4245
+        },
+        {
+          "dominio": "netlify.app",
+          "n": 3,
+          "v0.1": 0,
+          "v1.0": 3,
+          "prob_v1.0": 0.4734
+        },
+        {
+          "dominio": "workers.dev",
+          "n": 3,
+          "v0.1": 0,
+          "v1.0": 3,
+          "prob_v1.0": 0.4734
+        },
+        {
+          "dominio": "weebly.com",
+          "n": 2,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.4245
+        },
+        {
+          "dominio": "craftum.io",
+          "n": 1,
+          "v0.1": 0,
+          "v1.0": 1,
+          "prob_v1.0": 0.537
+        },
+        {
+          "dominio": "godaddysites.com",
+          "n": 1,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.3796
+        },
+        {
+          "dominio": "square.site",
+          "n": 1,
+          "v0.1": 1,
+          "v1.0": 1,
+          "prob_v1.0": 0.8245
+        },
+        {
+          "dominio": "wasmer.app",
+          "n": 1,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.4245
+        }
+      ],
+      "mudancas": {
+        "ganhos": [
+          {
+            "url": "hxxps://pаypal[.]com/signin",
+            "classe": 1,
+            "grupo": "idn_unicode",
+            "prob_v0.1": 0.5146,
+            "prob_v1.0": 0.4917
+          },
+          {
+            "url": "hxxps://gооgle[.]com/",
+            "classe": 1,
+            "grupo": "idn_unicode",
+            "prob_v0.1": 0.5146,
+            "prob_v1.0": 0.4917
+          },
+          {
+            "url": "hxxps://tinyurl[.]com/4abc2def",
+            "classe": 1,
+            "grupo": "encurtadores",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxp://abc-13[.]zitalaisha6y7709ing9[.]workers[.]dev/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxp://sign-verify-bbc5b7d7f152112a[.]ahrahman[.]workers[.]dev/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebook-trk[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebook-benjamin[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebooklogin99999[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxp://approximation-parity-28ae[.]s3421[.]workers[.]dev/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://bx1413[.]craftum[.]io/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.537
+          },
+          {
+            "url": "hxxps://phenomenal-meerkat-d9c35b[.]netlify[.]app/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://sk-facebook[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebooksecurityhelp[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebook-space[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://thrshopee16[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]thrshopee16[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxp://comfy-genie-270340[.]netlify[.]app/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebook-login-login[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://instagramfollowers7894[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebooklogin239[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://bhdclientes[.]netlify[.]app/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebookfakelogin[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebook-ilham[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://instagram-users[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://instagramaccounthacks[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebookbfacebook[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          }
+        ],
+        "perdas": [
+          {
+            "url": "hxxps://www[.]netflix[.]com/browse/genre/34399",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://help[.]netflix[.]com/pt/node/412",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]whatsapp[.]com/security",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://web[.]whatsapp[.]com/",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://docs[.]python[.]org/3/library/urllib[.]parse[.]html",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.5146,
+            "prob_v1.0": 0.4917
+          },
+          {
+            "url": "hxxps://www[.]nytimes[.]com/section/technology",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]dropbox[.]com/login",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]spotify[.]com/pt/account/overview/",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]ctt[.]pt/particulares/enviar/encomendas",
+            "classe": 0,
+            "grupo": "portugal",
+            "prob_v0.1": 0.4671,
+            "prob_v1.0": 0.4974
+          },
+          {
+            "url": "hxxps://xn--gd-nmc[.]pt/login",
+            "classe": 1,
+            "grupo": "punycode",
+            "prob_v0.1": 0.5957,
+            "prob_v1.0": 0.465
+          }
+        ]
+      },
+      "falsos_negativos_v1.0": [
+        {
+          "url": "hxxps://www[.]rnicrosoft[.]com/account",
+          "grupo": "homoglifos",
+          "prob": 0.4245,
+          "padrao": "Homóglifo: o domínio parece normal (sem hífens, dígitos ou TLD abusado)."
+        },
+        {
+          "url": "hxxps://www[.]arnazon[.]com/ap/signin",
+          "grupo": "homoglifos",
+          "prob": 0.4245,
+          "padrao": "Homóglifo: o domínio parece normal (sem hífens, dígitos ou TLD abusado)."
+        },
+        {
+          "url": "hxxps://www[.]netfIix[.]com/login",
+          "grupo": "homoglifos",
+          "prob": 0.4245,
+          "padrao": "Homóglifo: o domínio parece normal (sem hífens, dígitos ou TLD abusado)."
+        },
+        {
+          "url": "hxxps://xn--gd-nmc[.]pt/login",
+          "grupo": "punycode",
+          "prob": 0.465,
+          "padrao": "Punycode/IDN: o domínio parece uma marca quando mostrado, mas para o modelo é texto sem sinais."
+        },
+        {
+          "url": "hxxps://fаcebook[.]com/login",
+          "grupo": "idn_unicode",
+          "prob": 0.4245,
+          "padrao": "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais."
+        },
+        {
+          "url": "hxxps://miсrosoft[.]com/account",
+          "grupo": "idn_unicode",
+          "prob": 0.4245,
+          "padrao": "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais."
+        },
+        {
+          "url": "hxxps://сgd[.]pt/login",
+          "grupo": "idn_unicode",
+          "prob": 0.0,
+          "padrao": "IDN em Unicode: letras de outro alfabeto (ex.: 'а' cirílico) iguais às latinas; o modelo trata-as como letras normais."
+        },
+        {
+          "url": "hxxps://bit[.]ly/3xYz9Ab",
+          "grupo": "encurtadores",
+          "prob": 0.4327,
+          "padrao": "Encurtador: o destino real está escondido e o modelo não pode abrir o URL (REQ06)."
+        },
+        {
+          "url": "hxxps://cutt[.]ly/pagamento-mbway",
+          "grupo": "encurtadores",
+          "prob": 0.4327,
+          "padrao": "Encurtador: o destino real está escondido e o modelo não pode abrir o URL (REQ06)."
+        },
+        {
+          "url": "hxxps://www[.]roblox[.]com[.]pt/communities/704052000468/Adopt_meFAMILY",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3237,
+          "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+        },
+        {
+          "url": "hxxps://iz7lz-mi3-2an3-nfcbq-12-10-2026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://ifps62-20vaerx9m-arcadawebapps2[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://whatssep-grp-vip[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://chat-whatsapp-phi[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://staticfile-f2413[.]wasmer[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://icicicobrand[.]anchoredgetechno[.]com/",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3796,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxps://site-sq34arzh8[.]godaddysites[.]com/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3796,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://142cee2[.]xelasiz[.]at/referal/zipo1hs[.]php",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.4245,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxps://bitmrrtlogivr[.]gitbook[.]io/us",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://bitmrrtlogivr[.]gitbook[.]io/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://blockchain-loigen[.]gitbook[.]io/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://roblox[.]com[.]gr/games/71895508397153/FASHIONABLY-LATE-Die-of-Death?privateServerLinkCode=26676135374151735703107772519650&game_id=71895508397153&game_name=FASHIONABLY-LATE-Die-of-Death",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3237,
+          "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+        },
+        {
+          "url": "hxxps://roblox[.]com[.]gr/games/114162328499203/Find-the-Toons-312?privateServerLinkCode=26676135374151735703107772519650&game_id=114162328499203&game_name=Find-the-Toons-312",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3237,
+          "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+        },
+        {
+          "url": "hxxps://roblox[.]com[.]gr/games/93091759101123/FPS-AirDrop-Arena-Update?privateServerLinkCode=26676135374151735703107772519650&game_id=93091759101123&game_name=FPS-AirDrop-Arena-Update",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3237,
+          "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+        },
+        {
+          "url": "hxxps://www[.]acikdenlzmobilmenu[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://envio[.]whf[.]bz/ap7/finalboss/tana/corr[.]php",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3335,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxp://envio[.]whf[.]bz/ap7/finalboss/tana/",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3335,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxps://netflix-clone-nine-psi-61[.]vercel[.]app/index[.]html/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://sp18ct-vulma-biz-karen-zorex[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://zermari-kavluko-dazvani-cu[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://xelmavi-kxt-zorqela-r2t5hp87[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://76634511992-iiaajuqf-9565458-ijbk20wsrxlz[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://3r0a8-h8q-jeiy-43vef-09122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://u780m-052-1c54-fymrt-08122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://swwvjojvylc-9bnc23b3m-k7vdnl7aazm-suryjngffnyr-5zylrkad3qe[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://ce81i-emh-68l5-t2h8n-09122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://dyy11-y8a-ju92-fi5sh-08122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://6tho3-y3n-dt8q-iak1w-09122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://vnqhjiaufzr-q0rxgasww-zvtnekr-2zkrhybsehx-2l0rwqepz[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://jewxh-dxy-bbrz-z9tfp-09122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://i2q2p-uuj-msem-x5gw7-08122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://9t2j7-dby-9s6c-0ecoi-09122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://kavzari-dazmuko-zermelo-cu[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://qernora-kxt-zanvori-a5x9dp18[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://vke7b-7rc-ojwm-zrayh-09122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]trezor-wallets-json-loading[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://oauthe-xfinity[.]weebly[.]com/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]replyusxfsurverynow[.]weebly[.]com/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://kukcion-logiin[.]gitbook[.]io/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://lggir-pee-m76k-tlcji-12-10-2026-hh[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://j5qtu-09v-k5vg-7hpub-02122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://qqp7g-65g-84qg-w9h0p-02122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://fpdl9-r05-k3l2-qlkzg-02122026-hh[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://u53os-y2t-xdb3-n90ak-02122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://bugvk-2fb-abif-6gek6-01122026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://yurbex-biz-skomvane-flintaro[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        }
+      ],
+      "falsos_positivos_v1.0": [
+        {
+          "url": "hxxps://www[.]netflix[.]com/browse/genre/34399",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://help[.]netflix[.]com/pt/node/412",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]whatsapp[.]com/security",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://web[.]whatsapp[.]com/",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://docs[.]python[.]org/3/library/urllib[.]parse[.]html",
+          "prob": 0.4917,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]nytimes[.]com/section/technology",
+          "prob": 0.4734,
+          "origem": "modelo",
+          "com_lista": "phishing"
+        },
+        {
+          "url": "hxxps://www[.]dropbox[.]com/login",
+          "prob": 0.4734,
+          "origem": "modelo",
+          "com_lista": "phishing"
+        },
+        {
+          "url": "hxxps://www[.]spotify[.]com/pt/account/overview/",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]ctt[.]pt/particulares/enviar/encomendas",
+          "prob": 0.4974,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]sns24[.]gov[.]pt/servico/",
+          "prob": 1.0,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]cp[.]pt/passageiros/pt/consultar-horarios",
+          "prob": 0.8419,
+          "origem": "modelo",
+          "com_lista": "phishing"
+        }
+      ]
+    },
+    "B": {
+      "efeito_limiar": {
+        "limiar_v1.0": {
+          "limiar": 0.465,
+          "vp": 38,
+          "fp": 11,
+          "phishing": 80
+        },
+        "limiar_v0.1": {
+          "limiar": 0.5146,
+          "vp": 7,
+          "fp": 2,
+          "phishing": 80
+        },
+        "folhas_entre_limiares": [
+          {
+            "folha": 124,
+            "prob": 0.473,
+            "phishing": 31,
+            "legitimos": 7,
+            "dominios": [
+              "blogspot[.]com",
+              "dropbox[.]com",
+              "netflix[.]com",
+              "netlify[.]app",
+              "nytimes[.]com",
+              "spotify[.]com",
+              "whatsapp[.]com",
+              "workers[.]dev"
+            ]
+          },
+          {
+            "folha": 89,
+            "prob": 0.492,
+            "phishing": 0,
+            "legitimos": 1,
+            "dominios": [
+              "python[.]org"
+            ]
+          },
+          {
+            "folha": 22,
+            "prob": 0.497,
+            "phishing": 0,
+            "legitimos": 1,
+            "dominios": [
+              "ctt[.]pt"
+            ]
+          }
+        ]
+      },
+      "n_urls": 141,
+      "modelos": {
+        "v0.1": {
+          "so_modelo": {
+            "n": 141,
+            "precisao": 0.7778,
+            "recall": 0.0875,
+            "f1": 0.1573,
+            "exatidao": 0.4681,
+            "matriz_confusao": [
+              [
+                59,
+                2
+              ],
+              [
+                73,
+                7
+              ]
+            ]
+          },
+          "modelo_lista": {
+            "n": 141,
+            "precisao": 0.875,
+            "recall": 0.0875,
+            "f1": 0.1591,
+            "exatidao": 0.4752,
+            "matriz_confusao": [
+              [
+                60,
+                1
+              ],
+              [
+                73,
+                7
+              ]
+            ],
+            "decididos_pela_lista": 45
+          },
+          "invalidos": 0,
+          "grupos": {
+            "geral": {
+              "classe": 0,
+              "n": 45,
+              "acertos": 45
+            },
+            "portugal": {
+              "classe": 0,
+              "n": 16,
+              "acertos": 14
+            },
+            "feed: plataforma de alojamento": {
+              "classe": 1,
+              "n": 65,
+              "acertos": 0
+            },
+            "feed: domínio próprio": {
+              "classe": 1,
+              "n": 15,
+              "acertos": 7
+            }
+          },
+          "fora_phiusiil_so_modelo": {
+            "n": 59,
+            "precisao": 0.7778,
+            "recall": 0.4667,
+            "f1": 0.5833,
+            "exatidao": 0.8305,
+            "matriz_confusao": [
+              [
+                42,
+                2
+              ],
+              [
+                8,
+                7
+              ]
+            ]
+          },
+          "fora_phiusiil_modelo_lista": {
+            "n": 59,
+            "precisao": 0.875,
+            "recall": 0.4667,
+            "f1": 0.6087,
+            "exatidao": 0.8475,
+            "matriz_confusao": [
+              [
+                43,
+                1
+              ],
+              [
+                8,
+                7
+              ]
+            ]
+          },
+          "d05_fora_phiusiil": {
+            "so_modelo": {
+              "recall": 0.4667,
+              "precisao": 0.7778,
+              "cumpre": false
+            },
+            "modelo_lista": {
+              "recall": 0.4667,
+              "precisao": 0.875,
+              "cumpre": false
+            }
+          }
+        },
+        "v1.0": {
+          "so_modelo": {
+            "n": 141,
+            "precisao": 0.7755,
+            "recall": 0.475,
+            "f1": 0.5891,
+            "exatidao": 0.6241,
+            "matriz_confusao": [
+              [
+                50,
+                11
+              ],
+              [
+                42,
+                38
+              ]
+            ]
+          },
+          "modelo_lista": {
+            "n": 141,
+            "precisao": 0.9268,
+            "recall": 0.475,
+            "f1": 0.6281,
+            "exatidao": 0.6809,
+            "matriz_confusao": [
+              [
+                58,
+                3
+              ],
+              [
+                42,
+                38
+              ]
+            ],
+            "decididos_pela_lista": 45
+          },
+          "invalidos": 0,
+          "grupos": {
+            "geral": {
+              "classe": 0,
+              "n": 45,
+              "acertos": 37
+            },
+            "portugal": {
+              "classe": 0,
+              "n": 16,
+              "acertos": 13
+            },
+            "feed: plataforma de alojamento": {
+              "classe": 1,
+              "n": 65,
+              "acertos": 31
+            },
+            "feed: domínio próprio": {
+              "classe": 1,
+              "n": 15,
+              "acertos": 7
+            }
+          },
+          "fora_phiusiil_so_modelo": {
+            "n": 59,
+            "precisao": 0.4375,
+            "recall": 0.4667,
+            "f1": 0.4516,
+            "exatidao": 0.7119,
+            "matriz_confusao": [
+              [
+                35,
+                9
+              ],
+              [
+                8,
+                7
+              ]
+            ]
+          },
+          "fora_phiusiil_modelo_lista": {
+            "n": 59,
+            "precisao": 0.7778,
+            "recall": 0.4667,
+            "f1": 0.5833,
+            "exatidao": 0.8305,
+            "matriz_confusao": [
+              [
+                42,
+                2
+              ],
+              [
+                8,
+                7
+              ]
+            ]
+          },
+          "d05_fora_phiusiil": {
+            "so_modelo": {
+              "recall": 0.4667,
+              "precisao": 0.4375,
+              "cumpre": false
+            },
+            "modelo_lista": {
+              "recall": 0.4667,
+              "precisao": 0.7778,
+              "cumpre": false
+            }
+          }
+        }
+      },
+      "plataformas": [
+        {
+          "dominio": "blogspot.com",
+          "n": 25,
+          "v0.1": 0,
+          "v1.0": 25,
+          "prob_v1.0": 0.4734
+        },
+        {
+          "dominio": "pages.dev",
+          "n": 17,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.3737
+        },
+        {
+          "dominio": "vercel.app",
+          "n": 9,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.4245
+        },
+        {
+          "dominio": "github.io",
+          "n": 5,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.4245
+        },
+        {
+          "dominio": "workers.dev",
+          "n": 5,
+          "v0.1": 0,
+          "v1.0": 5,
+          "prob_v1.0": 0.4734
+        },
+        {
+          "dominio": "weebly.com",
+          "n": 3,
+          "v0.1": 0,
+          "v1.0": 0,
+          "prob_v1.0": 0.4245
+        },
+        {
+          "dominio": "netlify.app",
+          "n": 1,
+          "v0.1": 0,
+          "v1.0": 1,
+          "prob_v1.0": 0.4734
+        }
+      ],
+      "mudancas": {
+        "ganhos": [
+          {
+            "url": "hxxps://facebook-login0[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebook-login0[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://check-poins-19[.]daphneyemmaed9359zmd1[.]workers[.]dev/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebookmail-facebook[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebookmail-facebook[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]instagram-open[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]instagramlogin08[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://lively-swan-22a665[.]netlify[.]app/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxp://www[.]facebook-ilham[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]instagramlogin-k[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebook-login-login[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]zeta-facebook[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebook-login-redirect[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebook-login-redirect[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxp://facebook-www[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxp://www[.]facebook-www[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebooklogininfo[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebooklogininfo[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://disputation-premise-3e44[.]s4525[.]workers[.]dev/analysis_workspace/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://publication-gazette-5aa6[.]s3227[.]workers[.]dev/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebooklogin99999[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxp://www[.]facebbook-login[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebbook-login[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://revelation-mystery-08bf[.]s3143[.]workers[.]dev/Confirm_Identity_Credentials/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebookfakelogin[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebooklogin21[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]facebookloginss[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebook-find[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://restoration-conservation-becf[.]s4210[.]workers[.]dev/Authenticate_Identity_Endorsements/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://facebookloginss[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]meme-facebook[.]blogspot[.]com/",
+            "classe": 1,
+            "grupo": "feed: plataforma de alojamento",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          }
+        ],
+        "perdas": [
+          {
+            "url": "hxxps://www[.]netflix[.]com/browse/genre/34399",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://help[.]netflix[.]com/pt/node/412",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]whatsapp[.]com/security",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://web[.]whatsapp[.]com/",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://docs[.]python[.]org/3/library/urllib[.]parse[.]html",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.5146,
+            "prob_v1.0": 0.4917
+          },
+          {
+            "url": "hxxps://www[.]nytimes[.]com/section/technology",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]dropbox[.]com/login",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]spotify[.]com/pt/account/overview/",
+            "classe": 0,
+            "grupo": "geral",
+            "prob_v0.1": 0.4366,
+            "prob_v1.0": 0.4734
+          },
+          {
+            "url": "hxxps://www[.]ctt[.]pt/particulares/enviar/encomendas",
+            "classe": 0,
+            "grupo": "portugal",
+            "prob_v0.1": 0.4671,
+            "prob_v1.0": 0.4974
+          }
+        ]
+      },
+      "falsos_negativos_v1.0": [
+        {
+          "url": "hxxp://www[.]projeto-facebook[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]instagram-seven-xi[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://morquexalenthis-drelzavolarium-plunvexorith-bravandral[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]facebook-three-xi[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://instagram-seven-xi[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]facebook-seven-xi[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://instagram-three-xi[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]instagram-three-xi[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]leyyaeom2b-1712cb4013[.]vercel[.]app/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]xfinityteamlogin[.]weebly[.]com/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://www[.]xfinityteamhelper[.]weebly[.]com/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://updatedmailingonanotherlevel[.]weebly[.]com/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://welcome-ledger-to-com-strt-cdn[.]typedream[.]app/",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.4245,
+          "padrao": "Subdomínio enganador: a marca está no subdomínio, que o modelo não vê."
+        },
+        {
+          "url": "hxxps://hk-e1v[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://www[.]roblox[.]com[.]et/communities/7947109941/Theyknowland25",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3237,
+          "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+        },
+        {
+          "url": "hxxps://amazoneclone[.]devv[.]in/",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.4327,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxps://asd2-36h[.]pages[.]dev/customer-preferences/edit/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://zhekiss[.]github[.]io/amazon-copy/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://manasviwable09[.]github[.]io/Netflix-clone/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://www[.]yendiband[.]com/wp-content/languages/gxcvola/cpfwzrt/vtgqred/ki/new[.]html",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.4245,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/help/contact/423326968309799appeals/submit-appeal-form/returnappeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://www[.]roblox[.]com[.]pt/users/638006714101/profile",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3237,
+          "padrao": "Marca verdadeira com outro TLD (ex.: roblox.com.gr): o modelo não sabe qual é o TLD oficial da marca."
+        },
+        {
+          "url": "hxxps://metamask-docs-fbv47wj26-consensys-ddffed67[.]vercel[.]app/embedded-wallets/sdk/ios/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://funnyofficial887-tech[.]github[.]io/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://priyankashelkecloudb5-web[.]github[.]io/Netflix-clone/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://ncpm9-h3z-a1bg-kamze-11-10-2026-aa[.]pages[.]dev/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://gitanjali2006[.]github[.]io/Netflix-Clone/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.4245,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://trezor-io--guide-us[.]pages[.]dev/robots[.]txt/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://ylpt5-6u4-dpdb-dl6vz-10122026-aa[.]pages[.]dev/welcome?welcome=108301087216066&token248=108301087216066&name_token136=Mistray%20Art",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxp://quartzemberlyn[.]pro/",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.3796,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxps://www[.]customernew[.]pivotino[.]com/a/pages/login-phone[.]php",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.4245,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/help/contact/200768177547404appeals/submit-appeal-form/returnappeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/help/contact/72087879691260appeals/submit-appeal-form/returnappeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://sp5ct12-ravkuni-biz[.]pages[.]dev/send_appeal_request",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/help/contact/746480871396003appeals/submit-appeal-form/returnappeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/help/contact/appeals/submit-appeal-form/returnappeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/help/contact/678514522897565appeals/submit-appeal-form/returnappeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/helpappeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/help/contact/270594890751968/appeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://obn-cleak-arthik[.]pages[.]dev/help/contact/481984372510203appeals/submit-appeal-form/returnappeals/submit-appeal-form/return/",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        },
+        {
+          "url": "hxxps://actseraing[.]be/cz/ipc29ji77znxesfo2hsikps9/",
+          "grupo": "feed: domínio próprio",
+          "prob": 0.4245,
+          "padrao": "Domínio 'limpo': curto, sem hífens, sem dígitos e com TLD comum."
+        },
+        {
+          "url": "hxxps://o8m7gss-nqg1oxxzdu3-m82y0rff-mxm26qpmlgg-jo6yhko4jdc[.]pages[.]dev/welcome?welcome=227241913986012&sttboi=227241913986012&class_nameboi=BWL%20Indonesia",
+          "grupo": "feed: plataforma de alojamento",
+          "prob": 0.3737,
+          "padrao": "Plataforma de alojamento (blogspot, pages.dev, vercel...): o modelo só vê o domínio partilhado, igual ao do site oficial."
+        }
+      ],
+      "falsos_positivos_v1.0": [
+        {
+          "url": "hxxps://www[.]netflix[.]com/browse/genre/34399",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://help[.]netflix[.]com/pt/node/412",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]whatsapp[.]com/security",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://web[.]whatsapp[.]com/",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://docs[.]python[.]org/3/library/urllib[.]parse[.]html",
+          "prob": 0.4917,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]nytimes[.]com/section/technology",
+          "prob": 0.4734,
+          "origem": "modelo",
+          "com_lista": "phishing"
+        },
+        {
+          "url": "hxxps://www[.]dropbox[.]com/login",
+          "prob": 0.4734,
+          "origem": "modelo",
+          "com_lista": "phishing"
+        },
+        {
+          "url": "hxxps://www[.]spotify[.]com/pt/account/overview/",
+          "prob": 0.4734,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]ctt[.]pt/particulares/enviar/encomendas",
+          "prob": 0.4974,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]sns24[.]gov[.]pt/servico/",
+          "prob": 1.0,
+          "origem": "lista_confianca",
+          "com_lista": "legítimo"
+        },
+        {
+          "url": "hxxps://www[.]cp[.]pt/passageiros/pt/consultar-horarios",
+          "prob": 0.8419,
+          "origem": "modelo",
+          "com_lista": "phishing"
+        }
+      ]
+    }
+  }
+}
