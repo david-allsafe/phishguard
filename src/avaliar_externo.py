@@ -191,8 +191,12 @@ def sobreposicao(rel: dict, dominios: dict[str, set[str]]) -> dict:
 
 
 def sha256_ficheiro(caminho: Path) -> str:
-    """Impressão digital do ficheiro de entrada: prova qual foi o conjunto usado."""
-    return hashlib.sha256(caminho.read_bytes()).hexdigest()
+    """Impressão digital do ficheiro de entrada: prova qual foi o conjunto usado.
+
+    Os fins de linha são normalizados para LF antes do cálculo: o Git no Windows pode
+    escrever os ficheiros com CRLF, e o mesmo conjunto tem de dar o mesmo SHA-256 em
+    qualquer computador (TAR19)."""
+    return hashlib.sha256(caminho.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def desarmar(url: str) -> str:
@@ -202,8 +206,12 @@ def desarmar(url: str) -> str:
 
 # --- Avaliação ---------------------------------------------------------------------------
 
-def avaliar(amostras: list[dict]) -> dict:
-    """Corre validate_url() + predict() em cada amostra e calcula as métricas."""
+def avaliar(amostras: list[dict], prever=None) -> dict:
+    """Corre validate_url() + predict() em cada amostra e calcula as métricas.
+
+    prever: função com a assinatura de predict(url, usar_lista=True). Por omissão é o predict()
+    do modelo publicado; a TAR19 passa a v0.1 reconstruída para comparar as duas versões."""
+    prever = prever or predict
     resultados, erros = [], []
     for a in amostras:
         try:
@@ -212,10 +220,10 @@ def avaliar(amostras: list[dict]) -> dict:
             erros.append({**a, "erro": str(e)})
             continue
         try:
-            app = predict(url)  # o que a aplicação mostra: modelo + lista de domínios de confiança
+            app = prever(url)  # o que a aplicação mostra: modelo + lista de domínios de confiança
             origem = app.get("origem", "modelo")
             # Para avaliar o modelo sozinho, a lista é desligada nos domínios em que decidiu.
-            r = app if origem == "modelo" else predict(url, usar_lista=False)
+            r = app if origem == "modelo" else prever(url, usar_lista=False)
         except Exception as e:  # um URL com problema não pode parar a avaliação toda
             erros.append({**a, "erro": f"predict(): {type(e).__name__}: {e}"})
             continue
