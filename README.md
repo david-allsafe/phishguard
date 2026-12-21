@@ -89,8 +89,9 @@ O esquema contém 12 colunas. As 11 primeiras usam exatamente os valores da v0.1
 A seleção das linhas e o agrupamento pelo domínio registado também seguem a v0.1.
 O parâmetro `legacy=True` de `load_dataset` permite construir as 11 colunas antigas
 sobre as mesmas linhas. A TAR17 usou a mesma divisão para comparar as duas versões
-([EVD20](evidencias/EVD20_comparacao_v0.1_v1.0.md)). A avaliação externa (EVD05) ainda não foi
-repetida com a v1.0, porque precisa do ficheiro privado do OpenPhish (`data/externo/fontes.md`).
+([EVD20](evidencias/EVD20_comparacao_v0.1_v1.0.md)). A avaliação externa foi repetida com a v1.0
+na TAR19 ([EVD22](evidencias/EVD22_avaliacao_externa_v1.0.md)): o recall sobe (33,6% → 54,1% no
+conjunto da EVD05), sobretudo por causa do limiar mais baixo, e a D05 não é cumprida em nenhum conjunto.
 
 Os seis sinais seguintes são fornecidos por `url_signals` e usados nas explicações.
 
